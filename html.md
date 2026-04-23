@@ -1,4 +1,4 @@
-test<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -19,6 +19,7 @@ test<!DOCTYPE html>
         <a href="#" class="nav-link active" data-view="list">チケット一覧</a>
         <a href="#" class="nav-link" data-view="kanban">カンバン</a>
         <a href="#" class="nav-link" data-view="summary">サマリー</a>
+        <a href="#" class="nav-link" data-view="activity">活動ログ</a>
       </nav>
       <div class="header-actions">
         <button id="btn-theme-toggle" class="btn btn-theme" aria-label="テーマ切り替え" title="ダーク/ライト切り替え">
@@ -55,36 +56,38 @@ test<!DOCTYPE html>
               <span>📊</span> サマリー
             </a>
           </li>
+          <li>
+            <a href="#" class="sidebar-link" data-view="activity">
+              <span>📜</span> 活動ログ
+            </a>
+          </li>
         </ul>
       </nav>
       <div class="sidebar-section">
         <div class="sidebar-section-title">フィルター</div>
         <div class="filter-group">
-          <label for="filter-status">ステータス</label>
-          <select id="filter-status">
-            <option value="">すべて</option>
-            <option value="open">未対応</option>
-            <option value="in_progress">進行中</option>
-            <option value="resolved">解決済</option>
-            <option value="closed">完了</option>
-          </select>
+          <div class="filter-label">ステータス</div>
+          <div class="filter-checks" id="filter-status">
+            <label class="filter-check"><input type="checkbox" value="open"> 未対応</label>
+            <label class="filter-check"><input type="checkbox" value="in_progress"> 進行中</label>
+            <label class="filter-check"><input type="checkbox" value="on_hold"> 保留</label>
+            <label class="filter-check"><input type="checkbox" value="resolved"> 解決済</label>
+            <label class="filter-check"><input type="checkbox" value="closed"> 完了</label>
+          </div>
         </div>
         <div class="filter-group">
-          <label for="filter-priority">優先度</label>
-          <select id="filter-priority">
-            <option value="">すべて</option>
-            <option value="immediate">今すぐ</option>
-            <option value="urgent">急いで</option>
-            <option value="high">高め</option>
-            <option value="normal">通常</option>
-            <option value="low">低め</option>
-          </select>
+          <div class="filter-label">優先度</div>
+          <div class="filter-checks" id="filter-priority">
+            <label class="filter-check"><input type="checkbox" value="immediate"> 今すぐ</label>
+            <label class="filter-check"><input type="checkbox" value="urgent"> 急いで</label>
+            <label class="filter-check"><input type="checkbox" value="high"> 高め</label>
+            <label class="filter-check"><input type="checkbox" value="normal"> 通常</label>
+            <label class="filter-check"><input type="checkbox" value="low"> 低め</label>
+          </div>
         </div>
         <div class="filter-group">
-          <label for="filter-category">カテゴリ</label>
-          <select id="filter-category">
-            <option value="">すべて</option>
-          </select>
+          <div class="filter-label">カテゴリ</div>
+          <div class="filter-checks" id="filter-category"></div>
         </div>
         <div class="filter-buttons">
           <button id="btn-filter-apply" class="btn btn-sm btn-primary">適用</button>
@@ -104,6 +107,7 @@ test<!DOCTYPE html>
           <button class="view-btn active" data-view="list">一覧</button>
           <button class="view-btn" data-view="kanban">カンバン</button>
           <button class="view-btn" data-view="summary">サマリー</button>
+          <button class="view-btn" data-view="activity">活動ログ</button>
         </div>
       </div>
 
@@ -117,14 +121,14 @@ test<!DOCTYPE html>
           <table class="issue-table">
             <thead>
               <tr>
-                <th class="col-id">#</th>
-                <th class="col-status">ステータス</th>
-                <th class="col-priority">優先度</th>
-                <th>題名</th>
+                <th class="col-id sortable" data-sort="id"># <span class="sort-icon"></span></th>
+                <th class="col-status sortable" data-sort="status">ステータス <span class="sort-icon"></span></th>
+                <th class="col-priority sortable" data-sort="priority">優先度 <span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="title">題名 <span class="sort-icon"></span></th>
                 <th class="col-category">カテゴリ</th>
-                <th class="col-assignee">担当者</th>
-                <th class="col-due">期日</th>
-                <th class="col-updated">更新日</th>
+                <th class="col-assignee sortable" data-sort="assignee">担当者 <span class="sort-icon"></span></th>
+                <th class="col-due sortable" data-sort="dueDate">期日 <span class="sort-icon"></span></th>
+                <th class="col-updated sortable" data-sort="updatedAt">更新日 <span class="sort-icon"></span></th>
               </tr>
             </thead>
             <tbody id="issue-list-body"></tbody>
@@ -151,6 +155,14 @@ test<!DOCTYPE html>
             <div class="kanban-cards" id="kanban-open" data-status="open"></div>
             <button class="btn-add-card" data-status="open">+ 追加</button>
           </div>
+          <div class="kanban-column" data-status="on_hold">
+            <div class="kanban-column-header">
+              <span class="column-title">保留</span>
+              <span class="column-count" id="count-on_hold">0</span>
+            </div>
+            <div class="kanban-cards" id="kanban-on_hold" data-status="on_hold"></div>
+            <button class="btn-add-card" data-status="on_hold">+ 追加</button>
+          </div>
           <div class="kanban-column" data-status="in_progress">
             <div class="kanban-column-header">
               <span class="column-title">進行中</span>
@@ -163,17 +175,10 @@ test<!DOCTYPE html>
             <div class="kanban-column-header">
               <span class="column-title">解決済</span>
               <span class="column-count" id="count-resolved">0</span>
+              <button class="btn-close-all" id="btn-close-all" title="解決済を全て完了にする">一括完了</button>
             </div>
             <div class="kanban-cards" id="kanban-resolved" data-status="resolved"></div>
             <button class="btn-add-card" data-status="resolved">+ 追加</button>
-          </div>
-          <div class="kanban-column" data-status="closed">
-            <div class="kanban-column-header">
-              <span class="column-title">完了</span>
-              <span class="column-count" id="count-closed">0</span>
-            </div>
-            <div class="kanban-cards" id="kanban-closed" data-status="closed"></div>
-            <button class="btn-add-card" data-status="closed">+ 追加</button>
           </div>
         </div>
       </div>
@@ -191,6 +196,10 @@ test<!DOCTYPE html>
           <div class="summary-card summary-inprogress">
             <div class="summary-number" id="summary-in_progress">0</div>
             <div class="summary-label">進行中</div>
+          </div>
+          <div class="summary-card summary-on_hold">
+            <div class="summary-number" id="summary-on_hold">0</div>
+            <div class="summary-label">保留</div>
           </div>
           <div class="summary-card summary-resolved">
             <div class="summary-number" id="summary-resolved">0</div>
@@ -210,6 +219,30 @@ test<!DOCTYPE html>
             <h3>期限切れチケット</h3>
             <div id="overdue-list"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY VIEW -->
+      <div id="view-activity" class="view">
+        <div class="view-header">
+          <h2>活動ログ</h2>
+          <span id="activity-count" class="count-badge">0件</span>
+          <div class="activity-toolbar">
+            <select id="activity-filter-type" class="activity-select">
+              <option value="">すべての種類</option>
+              <option value="created">作成</option>
+              <option value="updated">更新</option>
+              <option value="status_changed">ステータス変更</option>
+              <option value="commented">コメント</option>
+              <option value="deleted">削除</option>
+            </select>
+            <button id="btn-clear-activity" class="btn btn-sm btn-ghost">ログを消去</button>
+          </div>
+        </div>
+        <div id="activity-timeline" class="activity-timeline"></div>
+        <div id="activity-empty" class="empty-state hidden">
+          <div class="empty-icon">📜</div>
+          <p>活動ログがありません</p>
         </div>
       </div>
     </main>
@@ -248,6 +281,7 @@ test<!DOCTYPE html>
                 <select id="form-status">
                   <option value="open">未対応</option>
                   <option value="in_progress">進行中</option>
+                  <option value="on_hold">保留</option>
                   <option value="resolved">解決済</option>
                   <option value="closed">完了</option>
                 </select>
