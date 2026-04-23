@@ -1,0 +1,361 @@
+test<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redmine Clone - プロジェクト管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="logo-icon">◆</span>
+        <span>Redmine Clone</span>
+      </div>
+      <nav class="header-nav">
+        <a href="#" class="nav-link active" data-view="list">チケット一覧</a>
+        <a href="#" class="nav-link" data-view="kanban">カンバン</a>
+        <a href="#" class="nav-link" data-view="summary">サマリー</a>
+      </nav>
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="btn btn-theme" aria-label="テーマ切り替え" title="ダーク/ライト切り替え">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button id="btn-new-issue" class="btn btn-white">+ 新しいチケット</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="project-info">
+        <div class="project-name">マイプロジェクト</div>
+        <div class="project-id">project-001</div>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a href="#" class="sidebar-link active" data-view="list">
+              <span>📋</span> チケット一覧
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" data-view="kanban">
+              <span>🗂</span> カンバン
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" data-view="summary">
+              <span>📊</span> サマリー
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">フィルター</div>
+        <div class="filter-group">
+          <label for="filter-status">ステータス</label>
+          <select id="filter-status">
+            <option value="">すべて</option>
+            <option value="open">未対応</option>
+            <option value="in_progress">進行中</option>
+            <option value="resolved">解決済</option>
+            <option value="closed">完了</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-priority">優先度</label>
+          <select id="filter-priority">
+            <option value="">すべて</option>
+            <option value="immediate">今すぐ</option>
+            <option value="urgent">急いで</option>
+            <option value="high">高め</option>
+            <option value="normal">通常</option>
+            <option value="low">低め</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-category">カテゴリ</label>
+          <select id="filter-category">
+            <option value="">すべて</option>
+          </select>
+        </div>
+        <div class="filter-buttons">
+          <button id="btn-filter-apply" class="btn btn-sm btn-primary">適用</button>
+          <button id="btn-filter-reset" class="btn btn-sm btn-ghost">リセット</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="チケットを検索..." autocomplete="off" />
+          <button id="btn-search" aria-label="検索">🔍</button>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" data-view="list">一覧</button>
+          <button class="view-btn" data-view="kanban">カンバン</button>
+          <button class="view-btn" data-view="summary">サマリー</button>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div id="view-list" class="view active">
+        <div class="view-header">
+          <h2>チケット一覧</h2>
+          <span id="issue-count" class="count-badge">0件</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="issue-table">
+            <thead>
+              <tr>
+                <th class="col-id">#</th>
+                <th class="col-status">ステータス</th>
+                <th class="col-priority">優先度</th>
+                <th>題名</th>
+                <th class="col-category">カテゴリ</th>
+                <th class="col-assignee">担当者</th>
+                <th class="col-due">期日</th>
+                <th class="col-updated">更新日</th>
+              </tr>
+            </thead>
+            <tbody id="issue-list-body"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <p>チケットがありません</p>
+          <button class="btn btn-primary" id="btn-empty-new">+ チケットを作成</button>
+        </div>
+      </div>
+
+      <!-- KANBAN VIEW -->
+      <div id="view-kanban" class="view">
+        <div class="view-header">
+          <h2>カンバンボード</h2>
+        </div>
+        <div class="kanban-board">
+          <div class="kanban-column" data-status="open">
+            <div class="kanban-column-header">
+              <span class="column-title">未対応</span>
+              <span class="column-count" id="count-open">0</span>
+            </div>
+            <div class="kanban-cards" id="kanban-open" data-status="open"></div>
+            <button class="btn-add-card" data-status="open">+ 追加</button>
+          </div>
+          <div class="kanban-column" data-status="in_progress">
+            <div class="kanban-column-header">
+              <span class="column-title">進行中</span>
+              <span class="column-count" id="count-in_progress">0</span>
+            </div>
+            <div class="kanban-cards" id="kanban-in_progress" data-status="in_progress"></div>
+            <button class="btn-add-card" data-status="in_progress">+ 追加</button>
+          </div>
+          <div class="kanban-column" data-status="resolved">
+            <div class="kanban-column-header">
+              <span class="column-title">解決済</span>
+              <span class="column-count" id="count-resolved">0</span>
+            </div>
+            <div class="kanban-cards" id="kanban-resolved" data-status="resolved"></div>
+            <button class="btn-add-card" data-status="resolved">+ 追加</button>
+          </div>
+          <div class="kanban-column" data-status="closed">
+            <div class="kanban-column-header">
+              <span class="column-title">完了</span>
+              <span class="column-count" id="count-closed">0</span>
+            </div>
+            <div class="kanban-cards" id="kanban-closed" data-status="closed"></div>
+            <button class="btn-add-card" data-status="closed">+ 追加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY VIEW -->
+      <div id="view-summary" class="view">
+        <div class="view-header">
+          <h2>サマリー</h2>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-card summary-open">
+            <div class="summary-number" id="summary-open">0</div>
+            <div class="summary-label">未対応</div>
+          </div>
+          <div class="summary-card summary-inprogress">
+            <div class="summary-number" id="summary-in_progress">0</div>
+            <div class="summary-label">進行中</div>
+          </div>
+          <div class="summary-card summary-resolved">
+            <div class="summary-number" id="summary-resolved">0</div>
+            <div class="summary-label">解決済</div>
+          </div>
+          <div class="summary-card summary-closed">
+            <div class="summary-number" id="summary-closed">0</div>
+            <div class="summary-label">完了</div>
+          </div>
+        </div>
+        <div class="summary-sections">
+          <div class="summary-section">
+            <h3>優先度別チケット数</h3>
+            <div id="priority-chart" class="priority-bars"></div>
+          </div>
+          <div class="summary-section">
+            <h3>期限切れチケット</h3>
+            <div id="overdue-list"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== MODAL ===== -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal" id="issue-modal">
+      <div class="modal-header">
+        <h2 id="modal-title">新しいチケット</h2>
+        <button class="modal-close" id="modal-close" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- CREATE / EDIT FORM -->
+        <div id="issue-form-section">
+          <form id="issue-form" novalidate>
+            <div class="form-row">
+              <div class="form-group form-full">
+                <label for="form-title">題名 <span class="required">*</span></label>
+                <input type="text" id="form-title" placeholder="チケットの題名を入力してください" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form-tracker">トラッカー</label>
+                <select id="form-tracker">
+                  <option value="bug">バグ</option>
+                  <option value="feature">機能</option>
+                  <option value="task" selected>タスク</option>
+                  <option value="support">サポート</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="form-status">ステータス</label>
+                <select id="form-status">
+                  <option value="open">未対応</option>
+                  <option value="in_progress">進行中</option>
+                  <option value="resolved">解決済</option>
+                  <option value="closed">完了</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="form-priority">優先度</label>
+                <select id="form-priority">
+                  <option value="immediate">今すぐ</option>
+                  <option value="urgent">急いで</option>
+                  <option value="high">高め</option>
+                  <option value="normal" selected>通常</option>
+                  <option value="low">低め</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form-category">カテゴリ</label>
+                <input type="text" id="form-category" placeholder="カテゴリ名" list="category-datalist" />
+                <datalist id="category-datalist"></datalist>
+              </div>
+              <div class="form-group">
+                <label for="form-assignee">担当者</label>
+                <input type="text" id="form-assignee" placeholder="担当者名" list="assignee-datalist" />
+                <datalist id="assignee-datalist"></datalist>
+              </div>
+              <div class="form-group">
+                <label for="form-due-date">期日</label>
+                <input type="date" id="form-due-date" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group form-full">
+                <label for="form-description">説明</label>
+                <textarea id="form-description" rows="5" placeholder="チケットの詳細を記入してください"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">保存</button>
+              <button type="button" class="btn btn-ghost" id="btn-cancel-form">キャンセル</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ISSUE DETAIL -->
+        <div id="issue-detail-section" class="hidden">
+          <div class="detail-header">
+            <div class="detail-meta">
+              <span class="detail-id" id="detail-id">#1</span>
+              <span id="detail-tracker" class="badge"></span>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-edit-issue">編集</button>
+              <button class="btn btn-danger btn-sm" id="btn-delete-issue">削除</button>
+            </div>
+          </div>
+          <h3 id="detail-title" class="detail-title"></h3>
+          <div class="detail-properties">
+            <div class="property-row">
+              <div class="property">
+                <span class="property-label">ステータス</span>
+                <span id="detail-status" class="property-value"></span>
+              </div>
+              <div class="property">
+                <span class="property-label">優先度</span>
+                <span id="detail-priority" class="property-value"></span>
+              </div>
+              <div class="property">
+                <span class="property-label">カテゴリ</span>
+                <span id="detail-category" class="property-value">-</span>
+              </div>
+            </div>
+            <div class="property-row">
+              <div class="property">
+                <span class="property-label">担当者</span>
+                <span id="detail-assignee" class="property-value">-</span>
+              </div>
+              <div class="property">
+                <span class="property-label">期日</span>
+                <span id="detail-due-date" class="property-value">-</span>
+              </div>
+              <div class="property">
+                <span class="property-label">作成日時</span>
+                <span id="detail-created-at" class="property-value">-</span>
+              </div>
+            </div>
+          </div>
+          <div class="detail-description-section">
+            <h4>説明</h4>
+            <div id="detail-description" class="detail-description"></div>
+          </div>
+          <div class="detail-comments-section">
+            <h4>コメント (<span id="comments-count">0</span>)</h4>
+            <div id="comments-list"></div>
+            <div class="add-comment">
+              <textarea id="new-comment" rows="3" placeholder="コメントを追加..."></textarea>
+              <button class="btn btn-primary btn-sm" id="btn-add-comment">コメントを追加</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
