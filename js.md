@@ -6,6 +6,7 @@
 const STATUS_LABELS = {
   open:        '未対応',
   in_progress: '進行中',
+  on_hold:     '保留',
   resolved:    '解決済',
   closed:      '完了',
 };
@@ -33,6 +34,14 @@ const PRIORITY_COLORS = {
   low:       '#95a5a6',
 };
 
+const ACTIVITY_ICONS = {
+  created:        '✨',
+  updated:        '✏️',
+  status_changed: '🔄',
+  commented:      '💬',
+  deleted:        '🗑',
+};
+
 const STORAGE_KEY = 'redmine-clone-v1';
 
 // =============================================
@@ -46,10 +55,16 @@ let state = {
   isFormMode:       false,
   draggedIssueId:   null,
   theme:            'light',
+  activityLog:      [],
+  nextActivityId:   1,
+  sort: {
+    key: 'id',
+    dir: 'desc',
+  },
   filters: {
-    status:   '',
-    priority: '',
-    category: '',
+    status:   [],
+    priority: [],
+    category: [],
     search:   '',
   },
 };
@@ -62,8 +77,10 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      state.issues = Array.isArray(data.issues) ? data.issues : [];
-      state.nextId = (typeof data.nextId === 'number') ? data.nextId : 1;
+      state.issues          = Array.isArray(data.issues)      ? data.issues      : [];
+      state.nextId          = (typeof data.nextId === 'number')          ? data.nextId          : 1;
+      state.activityLog     = Array.isArray(data.activityLog) ? data.activityLog : [];
+      state.nextActivityId  = (typeof data.nextActivityId === 'number')  ? data.nextActivityId  : 1;
     } else {
       seedSampleData();
     }
@@ -78,8 +95,10 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      issues: state.issues,
-      nextId: state.nextId,
+      issues:         state.issues,
+      nextId:         state.nextId,
+      activityLog:    state.activityLog,
+      nextActivityId: state.nextActivityId,
     }));
   } catch (e) {
     console.error('データ保存エラー:', e);
@@ -230,9 +249,9 @@ function getAssignees() {
 // =============================================
 function getFilteredIssues() {
   return state.issues.filter(issue => {
-    if (state.filters.status   && issue.status   !== state.filters.status)   return false;
-    if (state.filters.priority && issue.priority !== state.filters.priority) return false;
-    if (state.filters.category && issue.category !== state.filters.category) return false;
+    if (state.filters.status.length   && !state.filters.status.includes(issue.status))     return false;
+    if (state.filters.priority.length && !state.filters.priority.includes(issue.priority)) return false;
+    if (state.filters.category.length && !state.filters.category.includes(issue.category)) return false;
     if (state.filters.search) {
       const q = state.filters.search.toLowerCase();
       const inTitle    = (issue.title       || '').toLowerCase().includes(q);
@@ -241,6 +260,60 @@ function getFilteredIssues() {
       if (!inTitle && !inDesc && !inAssignee) return false;
     }
     return true;
+  });
+}
+
+// =============================================
+// SORT
+// =============================================
+const PRIORITY_ORDER = { immediate: 0, urgent: 1, high: 2, normal: 3, low: 4 };
+const STATUS_ORDER   = { open: 0, in_progress: 1, on_hold: 2, resolved: 3, closed: 4 };
+
+function getSortedIssues() {
+  const issues = getFilteredIssues();
+  const { key, dir } = state.sort;
+  const mul = dir === 'asc' ? 1 : -1;
+
+  return [...issues].sort((a, b) => {
+    let av, bv;
+    if (key === 'priority') {
+      av = PRIORITY_ORDER[a.priority] ?? 99;
+      bv = PRIORITY_ORDER[b.priority] ?? 99;
+    } else if (key === 'status') {
+      av = STATUS_ORDER[a.status] ?? 99;
+      bv = STATUS_ORDER[b.status] ?? 99;
+    } else if (key === 'dueDate' || key === 'updatedAt' || key === 'createdAt') {
+      av = a[key] ? new Date(a[key]).getTime() : (dir === 'asc' ? Infinity : -Infinity);
+      bv = b[key] ? new Date(b[key]).getTime() : (dir === 'asc' ? Infinity : -Infinity);
+    } else if (key === 'id') {
+      av = a.id;
+      bv = b.id;
+    } else {
+      av = (a[key] || '').toLowerCase();
+      bv = (b[key] || '').toLowerCase();
+    }
+    if (av < bv) return -1 * mul;
+    if (av > bv) return  1 * mul;
+    return 0;
+  });
+}
+
+function setSort(key) {
+  if (state.sort.key === key) {
+    state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.sort.key = key;
+    state.sort.dir = (key === 'id' || key === 'updatedAt') ? 'desc' : 'asc';
+  }
+  renderListView();
+}
+
+function updateSortHeaders() {
+  document.querySelectorAll('.issue-table th.sortable').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.sort === state.sort.key) {
+      th.classList.add(state.sort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    }
   });
 }
 
@@ -271,16 +344,17 @@ function switchView(viewName) {
     el.classList.toggle('active', el.dataset.view === viewName);
   });
 
-  if      (viewName === 'list')    renderListView();
-  else if (viewName === 'kanban')  renderKanbanView();
-  else if (viewName === 'summary') renderSummaryView();
+  if      (viewName === 'list')     renderListView();
+  else if (viewName === 'kanban')   renderKanbanView();
+  else if (viewName === 'summary')  renderSummaryView();
+  else if (viewName === 'activity') renderActivityView();
 }
 
 // =============================================
 // LIST VIEW
 // =============================================
 function renderListView() {
-  const issues  = getFilteredIssues();
+  const issues  = getSortedIssues();
   const tbody   = document.getElementById('issue-list-body');
   const countEl = document.getElementById('issue-count');
   const emptyEl = document.getElementById('empty-state');
@@ -326,6 +400,12 @@ function renderListView() {
       showIssueDetail(parseInt(a.dataset.id));
     });
   });
+
+  // ソートヘッダー
+  updateSortHeaders();
+  document.querySelectorAll('.issue-table th.sortable').forEach(th => {
+    th.onclick = () => setSort(th.dataset.sort);
+  });
 }
 
 // =============================================
@@ -333,7 +413,7 @@ function renderListView() {
 // =============================================
 function renderKanbanView() {
   const issues   = getFilteredIssues();
-  const statuses = ['open', 'in_progress', 'resolved', 'closed'];
+  const statuses = ['open', 'on_hold', 'in_progress', 'resolved'];
 
   statuses.forEach(status => {
     const container = document.getElementById(`kanban-${status}`);
@@ -373,7 +453,7 @@ function renderKanbanView() {
 function renderSummaryView() {
   const issues = state.issues;
 
-  ['open', 'in_progress', 'resolved', 'closed'].forEach(s => {
+  ['open', 'in_progress', 'on_hold', 'resolved', 'closed'].forEach(s => {
     const el = document.getElementById(`summary-${s}`);
     if (el) el.textContent = issues.filter(i => i.status === s).length;
   });
@@ -425,6 +505,22 @@ function renderSummaryView() {
 // =============================================
 // DRAG AND DROP
 // =============================================
+function closeAllResolved() {
+  const targets = state.issues.filter(i => i.status === 'resolved');
+  if (targets.length === 0) {
+    showToast('解決済のチケットはありません', 'info');
+    return;
+  }
+  targets.forEach(issue => {
+    issue.status    = 'closed';
+    issue.updatedAt = new Date().toISOString();
+    recordActivity('status_changed', issue.id, issue.title, '解決済 → 完了');
+  });
+  saveState();
+  renderKanbanView();
+  showToast(`${targets.length}件を完了にしました`, 'success');
+}
+
 function initDropZones() {
   document.querySelectorAll('.kanban-cards').forEach(zone => {
     zone.addEventListener('dragover', e => {
@@ -446,8 +542,11 @@ function initDropZones() {
 
       const issue = state.issues.find(i => i.id === state.draggedIssueId);
       if (issue && issue.status !== newStatus) {
+        const prevStatus = issue.status;
         issue.status    = newStatus;
         issue.updatedAt = new Date().toISOString();
+        recordActivity('status_changed', issue.id, issue.title,
+          `${STATUS_LABELS[prevStatus]} → ${STATUS_LABELS[newStatus]}`);
         saveState();
         renderKanbanView();
         showToast(`ステータスを「${STATUS_LABELS[newStatus]}」に変更しました`, 'success');
@@ -621,7 +720,14 @@ function handleFormSubmit(e) {
   if (state.currentIssueId) {
     const issue = state.issues.find(i => i.id === state.currentIssueId);
     if (issue) {
+      const prevStatus = issue.status;
       Object.assign(issue, formData, { updatedAt: now });
+      if (prevStatus !== issue.status) {
+        recordActivity('status_changed', issue.id, issue.title,
+          `${STATUS_LABELS[prevStatus]} → ${STATUS_LABELS[issue.status]}`);
+      } else {
+        recordActivity('updated', issue.id, issue.title);
+      }
       saveState();
       showToast('チケットを更新しました', 'success');
       closeModal();
@@ -637,6 +743,7 @@ function handleFormSubmit(e) {
       ...formData,
     };
     state.issues.push(newIssue);
+    recordActivity('created', newIssue.id, newIssue.title);
     saveState();
     showToast('チケットを作成しました', 'success');
     closeModal();
@@ -647,6 +754,9 @@ function handleFormSubmit(e) {
 
 function deleteIssue(id) {
   if (!confirm('このチケットを削除しますか？この操作は取り消せません。')) return;
+
+  const issue = state.issues.find(i => i.id === id);
+  if (issue) recordActivity('deleted', issue.id, issue.title);
 
   state.issues = state.issues.filter(i => i.id !== id);
   saveState();
@@ -673,6 +783,8 @@ function addComment() {
     createdAt: new Date().toISOString(),
   });
   issue.updatedAt = new Date().toISOString();
+  recordActivity('commented', issue.id, issue.title,
+    body.length > 50 ? body.slice(0, 50) + '…' : body);
   saveState();
 
   textarea.value = '';
@@ -683,35 +795,44 @@ function addComment() {
 // =============================================
 // FILTER
 // =============================================
+function getCheckedValues(containerId) {
+  return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)]
+    .map(el => el.value);
+}
+
+function setCheckedValues(containerId, values) {
+  document.querySelectorAll(`#${containerId} input[type="checkbox"]`).forEach(el => {
+    el.checked = values.includes(el.value);
+  });
+}
+
 function applyFilters() {
-  state.filters.status   = document.getElementById('filter-status').value;
-  state.filters.priority = document.getElementById('filter-priority').value;
-  state.filters.category = document.getElementById('filter-category').value;
+  state.filters.status   = getCheckedValues('filter-status');
+  state.filters.priority = getCheckedValues('filter-priority');
+  state.filters.category = getCheckedValues('filter-category');
   refreshCurrentView();
 }
 
 function resetFilters() {
-  state.filters = { status: '', priority: '', category: '', search: '' };
-  document.getElementById('filter-status').value   = '';
-  document.getElementById('filter-priority').value = '';
-  document.getElementById('filter-category').value = '';
-  document.getElementById('search-input').value    = '';
+  state.filters = { status: [], priority: [], category: [], search: '' };
+  document.querySelectorAll('.filter-checks input[type="checkbox"]').forEach(el => el.checked = false);
+  document.getElementById('search-input').value = '';
   refreshCurrentView();
 }
 
 function updateFilterDropdown() {
-  const select   = document.getElementById('filter-category');
-  const current  = select.value;
-  select.innerHTML = '<option value="">すべて</option>' +
-    getCategories().map(c =>
-      `<option value="${escapeHtml(c)}"${c === current ? ' selected' : ''}>${escapeHtml(c)}</option>`
-    ).join('');
+  const container = document.getElementById('filter-category');
+  const current   = state.filters.category;
+  container.innerHTML = getCategories().map(c =>
+    `<label class="filter-check"><input type="checkbox" value="${escapeHtml(c)}"${current.includes(c) ? ' checked' : ''}> ${escapeHtml(c)}</label>`
+  ).join('');
 }
 
 function refreshCurrentView() {
-  if      (state.currentView === 'list')    renderListView();
-  else if (state.currentView === 'kanban')  renderKanbanView();
-  else if (state.currentView === 'summary') renderSummaryView();
+  if      (state.currentView === 'list')     renderListView();
+  else if (state.currentView === 'kanban')   renderKanbanView();
+  else if (state.currentView === 'summary')  renderSummaryView();
+  else if (state.currentView === 'activity') renderActivityView();
 }
 
 // =============================================
@@ -789,6 +910,25 @@ function initEvents() {
   // Theme toggle
   document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
 
+  // Activity log
+  document.getElementById('activity-filter-type').addEventListener('change', renderActivityView);
+  document.getElementById('btn-clear-activity').addEventListener('click', () => {
+    if (!confirm('活動ログをすべて消去しますか？')) return;
+    state.activityLog    = [];
+    state.nextActivityId = 1;
+    saveState();
+    renderActivityView();
+    showToast('活動ログを消去しました', 'info');
+  });
+
+  // Kanban: bulk close resolved
+  document.getElementById('btn-close-all').addEventListener('click', () => {
+    const count = state.issues.filter(i => i.status === 'resolved').length;
+    if (count === 0) { showToast('解決済のチケットはありません', 'info'); return; }
+    if (!confirm(`解決済の ${count} 件を完了にしますか？`)) return;
+    closeAllResolved();
+  });
+
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeModal();
@@ -799,6 +939,88 @@ function initEvents() {
         showNewIssueForm();
       }
     }
+  });
+}
+
+// =============================================
+// ACTIVITY LOG
+// =============================================
+function recordActivity(type, issueId, issueTitle, detail = '') {
+  state.activityLog.unshift({
+    id:         state.nextActivityId++,
+    type,
+    issueId,
+    issueTitle,
+    detail,
+    timestamp:  new Date().toISOString(),
+  });
+  if (state.activityLog.length > 500) state.activityLog.length = 500;
+}
+
+function buildActivityText(a) {
+  const exists = state.issues.find(i => i.id === a.issueId);
+  const link = exists
+    ? `<a href="#" class="activity-issue-link" data-id="${a.issueId}">#${a.issueId} ${escapeHtml(a.issueTitle)}</a>`
+    : `<em>#${a.issueId} ${escapeHtml(a.issueTitle)}</em>`;
+
+  const map = {
+    created:        `チケット ${link} を作成しました`,
+    updated:        `チケット ${link} を更新しました`,
+    status_changed: `チケット ${link} のステータスを変更しました`,
+    commented:      `チケット ${link} にコメントしました`,
+    deleted:        `チケット #${a.issueId} <em>${escapeHtml(a.issueTitle)}</em> を削除しました`,
+  };
+  return map[a.type] || `チケット ${link} を操作しました`;
+}
+
+function renderActivityView() {
+  const filterType = document.getElementById('activity-filter-type').value;
+  const logs = state.activityLog.filter(a => !filterType || a.type === filterType);
+
+  document.getElementById('activity-count').textContent = `${logs.length}件`;
+
+  const timeline = document.getElementById('activity-timeline');
+  const emptyEl  = document.getElementById('activity-empty');
+
+  if (logs.length === 0) {
+    timeline.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  // 日付でグループ化
+  const groups = {};
+  logs.forEach(a => {
+    const day = a.timestamp.split('T')[0];
+    if (!groups[day]) groups[day] = [];
+    groups[day].push(a);
+  });
+
+  timeline.innerHTML = Object.entries(groups).map(([day, items]) => `
+    <div class="activity-day-group">
+      <div class="activity-day-label">${formatDate(day + 'T00:00:00')}</div>
+      ${items.map(a => `
+        <div class="activity-item">
+          <div class="activity-icon activity-icon-${escapeHtml(a.type)}">
+            ${ACTIVITY_ICONS[a.type] || '•'}
+          </div>
+          <div class="activity-body">
+            <div class="activity-text">${buildActivityText(a)}</div>
+            ${a.detail ? `<div class="activity-detail">${escapeHtml(a.detail)}</div>` : ''}
+          </div>
+          <div class="activity-time">${formatDateTime(a.timestamp).split(' ')[1]}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  timeline.querySelectorAll('.activity-issue-link').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const id = parseInt(a.dataset.id);
+      if (state.issues.find(i => i.id === id)) showIssueDetail(id);
+    });
   });
 }
 
