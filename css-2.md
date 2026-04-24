@@ -1,1198 +1,1049 @@
-/* =============================================
-   Redmine Clone - スタイルシート
-   ============================================= */
-
-:root {
-  --primary:        #0969da;
-  --primary-dark:   #0550ae;
-  --primary-light:  #218bff;
-  --header-bg:      #24292f;
-  --sidebar-bg:     #24292f;
-  --sidebar-text:   #e6edf3;
-  --body-bg:        #f6f8fa;
-  --surface:        #ffffff;
-  --surface-alt:    #f6f8fa;
-  --border:         #d0d7de;
-  --text-primary:   #1f2328;
-  --text-secondary: #656d76;
-  --text-muted:     #9198a1;
-  --shadow:         0 1px 0 rgba(27,31,36,0.04), 0 1px 3px rgba(27,31,36,0.08);
-  --shadow-lg:      0 8px 24px rgba(140,149,159,0.2);
-  --radius:         6px;
-  --radius-lg:      6px;
-
-  --status-open:        #1a7f37;
-  --status-in_progress: #0969da;
-  --status-on_hold:     #9a6700;
-  --status-resolved:    #8250df;
-  --status-closed:      #656d76;
-
-  --priority-immediate: #d1242f;
-  --priority-urgent:    #e36209;
-  --priority-high:      #bc4c00;
-  --priority-normal:    #0969da;
-  --priority-low:       #6e7781;
-}
-
-/* ===== DARK MODE ===== */
-[data-theme="dark"] {
-  --primary:        #58a6ff;
-  --primary-dark:   #388bfd;
-  --primary-light:  #79c0ff;
-  --header-bg:      #161b22;
-  --sidebar-bg:     #161b22;
-  --sidebar-text:   #e6edf3;
-  --body-bg:        #0d1117;
-  --surface:        #161b22;
-  --surface-alt:    #21262d;
-  --border:         #30363d;
-  --text-primary:   #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted:     #6e7781;
-  --shadow:         0 1px 0 rgba(27,31,36,0.8), 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-lg:      0 8px 24px rgba(0,0,0,0.55);
-
-  --status-open:        #3fb950;
-  --status-in_progress: #58a6ff;
-  --status-on_hold:     #d29922;
-  --status-resolved:    #a371f7;
-  --status-closed:      #8b949e;
-
-  --priority-immediate: #f85149;
-  --priority-urgent:    #ffa657;
-  --priority-high:      #e3b341;
-  --priority-normal:    #58a6ff;
-  --priority-low:       #8b949e;
-}
-
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans JP", Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  color: var(--text-primary);
-  background: var(--body-bg);
-  line-height: 1.5;
-  transition: background 0.25s, color 0.25s;
-}
-
-/* ===== HEADER ===== */
-#header {
-  background: var(--header-bg);
-  color: #fff;
-  height: 48px;
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 16px;
-  gap: 24px;
-}
-
-.header-logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.logo-icon { font-size: 18px; }
-
-.header-nav {
-  display: flex;
-  gap: 2px;
-  flex: 1;
-}
-
-.nav-link {
-  color: rgba(255,255,255,0.85);
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: var(--radius);
-  font-size: 13px;
-  transition: background 0.15s;
-}
-.nav-link:hover,
-.nav-link.active {
-  background: rgba(255,255,255,0.2);
-  color: #fff;
-}
-
-.header-actions { margin-left: auto; }
-
-.btn-white {
-  background: #fff;
-  color: var(--primary);
-  font-weight: 600;
-  border: none;
-}
-.btn-white:hover { background: rgba(255,255,255,0.9); }
-
-.btn-theme {
-  background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.3);
-  color: #fff;
-  font-size: 16px;
-  padding: 5px 10px;
-  line-height: 1;
-  border-radius: var(--radius);
-  transition: background 0.15s;
-}
-.btn-theme:hover { background: rgba(255,255,255,0.25); }
-
-/* ===== LAYOUT ===== */
-.layout {
-  display: flex;
-  min-height: 100vh;
-  padding-top: 48px;
-}
-
-/* ===== SIDEBAR ===== */
-.sidebar {
-  width: 220px;
-  min-width: 220px;
-  background: var(--sidebar-bg);
-  color: var(--sidebar-text);
-  position: fixed;
-  top: 48px; bottom: 0; left: 0;
-  z-index: 50;
-  overflow-y: auto;
-  transition: background 0.25s;
-}
-
-.project-info {
-  padding: 14px 16px;
-  background: rgba(0,0,0,0.25);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.project-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 2px;
-}
-.project-id {
-  font-size: 11px;
-  color: rgba(255,255,255,0.45);
-}
-
-.sidebar-nav {
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.sidebar-nav ul { list-style: none; }
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  color: var(--sidebar-text);
-  text-decoration: none;
-  font-size: 13px;
-  transition: background 0.15s;
-}
-.sidebar-link:hover,
-.sidebar-link.active {
-  background: rgba(255,255,255,0.12);
-  color: #fff;
-}
-
-.sidebar-section { padding: 14px 16px; }
-
-.sidebar-section-title {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(255,255,255,0.45);
-  margin-bottom: 10px;
-}
-
-.filter-group {
-  margin-bottom: 10px;
-}
-.filter-group label {
-  display: block;
-  font-size: 11px;
-  color: rgba(255,255,255,0.6);
-  margin-bottom: 4px;
-}
-.filter-label {
-  font-size: 11px;
-  color: rgba(255,255,255,0.6);
-  margin-bottom: 5px;
-}
-.filter-checks {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.filter-check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: rgba(255,255,255,0.85);
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 4px;
-  transition: background 0.1s;
-}
-.filter-check:hover {
-  background: rgba(255,255,255,0.08);
-}
-.filter-check input[type="checkbox"] {
-  width: 13px;
-  height: 13px;
-  accent-color: var(--primary);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.filter-group select {
-  width: 100%;
-  padding: 5px 8px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: var(--radius);
-  color: #fff;
-  font-size: 12px;
-  cursor: pointer;
-}
-[data-theme="dark"] .filter-group select {
-  background: rgba(255,255,255,0.07);
-}
-.filter-group select option { background: #444; color: #fff; }
-[data-theme="dark"] .filter-group select option { background: #1e1e30; }
-
-.filter-buttons {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-/* ===== MAIN CONTENT ===== */
-.main-content {
-  flex: 1;
-  margin-left: 220px;
-  padding: 20px;
-  min-width: 0;
-}
-
-/* ===== TOOLBAR ===== */
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  flex: 1;
-  max-width: 400px;
-}
-.search-box input {
-  flex: 1;
-  border: none;
-  padding: 8px 12px;
-  font-size: 13px;
-  outline: none;
-}
-.search-box button {
-  border: none;
-  background: none;
-  padding: 8px 12px;
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.view-toggle {
-  display: flex;
-  gap: 4px;
-  margin-left: auto;
-}
-.view-btn {
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--text-secondary);
-  transition: all 0.15s;
-}
-.view-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-/* ===== VIEWS ===== */
-.view { display: none; }
-.view.active { display: block; }
-
-.view-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.view-header h2 {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.count-badge {
-  background: #e8e8e8;
-  color: var(--text-secondary);
-  padding: 2px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* ===== ISSUE TABLE ===== */
-.table-wrapper {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  overflow-x: auto;
-  transition: background 0.25s;
-}
-
-.issue-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.issue-table th {
-  background: var(--surface-alt);
-  padding: 10px 12px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 11px;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--border);
-  white-space: nowrap;
-}
-.issue-table th.sortable {
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.1s, color 0.1s;
-}
-.issue-table th.sortable:hover {
-  background: var(--border);
-  color: var(--text-primary);
-}
-.issue-table th.sort-asc,
-.issue-table th.sort-desc {
-  color: var(--primary);
-  background: var(--surface-alt);
-}
-.sort-icon {
-  display: inline-block;
-  width: 12px;
-  font-style: normal;
-  font-size: 10px;
-  margin-left: 2px;
-  opacity: 0.4;
-}
-.sort-icon::after { content: '⇅'; }
-th.sort-asc  .sort-icon::after { content: '↑'; opacity: 1; }
-th.sort-desc .sort-icon::after { content: '↓'; opacity: 1; }
-.issue-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-.issue-table tr:last-child td { border-bottom: none; }
-.issue-table tbody tr {
-  cursor: pointer;
-  transition: background 0.1s;
-}
-.issue-table tbody tr:hover { background: var(--surface-alt); }
-
-.col-id       { width: 48px; }
-.col-status   { width: 90px; }
-.col-priority { width: 80px; }
-.col-category { width: 110px; }
-.col-assignee { width: 100px; }
-.col-due      { width: 90px; }
-.col-updated  { width: 90px; }
-
-.issue-id-cell {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.issue-title-link {
-  color: var(--primary);
-  font-weight: 500;
-  text-decoration: none;
-  margin-left: 4px;
-}
-.issue-title-link:hover { text-decoration: underline; }
-
-/* ===== BADGES ===== */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* Status */
-.badge-open        { background: #dafbe1; color: #116329; }
-.badge-in_progress { background: #ddf4ff; color: #0550ae; }
-.badge-on_hold     { background: #fff8c5; color: #9a6700; }
-.badge-resolved    { background: #fbefff; color: #6e40c9; }
-.badge-closed      { background: #eaeef2; color: #57606a; }
-
-/* Priority */
-.badge-immediate { background: #ffebe9; color: #d1242f; }
-.badge-urgent    { background: #fff1e5; color: #bc4c00; }
-.badge-high      { background: #fff8e1; color: #9a6700; }
-.badge-normal    { background: #ddf4ff; color: #0550ae; }
-.badge-low       { background: #eaeef2; color: #57606a; }
-
-/* Tracker */
-.badge-bug     { background: #ffebe9; color: #d1242f; }
-.badge-feature { background: #ddf4ff; color: #0550ae; }
-.badge-task    { background: #dafbe1; color: #116329; }
-.badge-support { background: #fff8c5; color: #9a6700; }
-
-/* ===== DARK MODE BADGES ===== */
-[data-theme="dark"] .badge-open        { background: #033a16; color: #3fb950; }
-[data-theme="dark"] .badge-in_progress { background: #0c2d6b; color: #79c0ff; }
-[data-theme="dark"] .badge-on_hold     { background: #341a00; color: #d29922; }
-[data-theme="dark"] .badge-resolved    { background: #2e1750; color: #d2a8ff; }
-[data-theme="dark"] .badge-closed      { background: #21262d; color: #8b949e; }
-
-[data-theme="dark"] .badge-immediate { background: #3d0606; color: #f85149; }
-[data-theme="dark"] .badge-urgent    { background: #3d1a00; color: #ffa657; }
-[data-theme="dark"] .badge-high      { background: #341a00; color: #e3b341; }
-[data-theme="dark"] .badge-normal    { background: #0c2d6b; color: #79c0ff; }
-[data-theme="dark"] .badge-low       { background: #21262d; color: #8b949e; }
-
-[data-theme="dark"] .badge-bug     { background: #3d0606; color: #f85149; }
-[data-theme="dark"] .badge-feature { background: #0c2d6b; color: #79c0ff; }
-[data-theme="dark"] .badge-task    { background: #033a16; color: #3fb950; }
-[data-theme="dark"] .badge-support { background: #341a00; color: #d29922; }
-
-/* ===== EMPTY STATE ===== */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  color: var(--text-muted);
-}
-.empty-icon { font-size: 48px; margin-bottom: 12px; }
-.empty-state p { font-size: 15px; margin-bottom: 16px; }
-
-/* ===== KANBAN ===== */
-.kanban-board {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.kanban-column {
-  background: var(--surface-alt);
-  border-radius: var(--radius-lg);
-  padding: 12px;
-  transition: background 0.25s;
-}
-
-.kanban-column-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--border);
-}
-.kanban-column[data-status="open"]        .kanban-column-header { border-bottom-color: var(--status-open); }
-.kanban-column[data-status="in_progress"] .kanban-column-header { border-bottom-color: var(--status-in_progress); }
-.kanban-column[data-status="on_hold"]     .kanban-column-header { border-bottom-color: var(--status-on_hold); }
-.kanban-column[data-status="resolved"]    .kanban-column-header { border-bottom-color: var(--status-resolved); }
-.kanban-column[data-status="closed"]      .kanban-column-header { border-bottom-color: var(--status-closed); }
-
-.btn-close-all {
-  font-size: 11px;
-  padding: 2px 8px;
-  border: 1px solid var(--status-resolved);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--status-resolved);
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.btn-close-all:hover {
-  background: var(--status-resolved);
-  color: #fff;
-}
-[data-theme="dark"] .btn-close-all:hover {
-  color: #000;
-}
-
-.column-title {
-  font-weight: 600;
-  font-size: 13px;
-}
-.column-count {
-  background: #aaa;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 1px 7px;
-  border-radius: 20px;
-}
-
-.kanban-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 48px;
-  border-radius: var(--radius);
-  transition: background 0.15s;
-}
-.kanban-cards.drag-over {
-  background: rgba(9,105,218,0.06);
-  outline: 2px dashed var(--primary);
-}
-
-.kanban-card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.1s, background 0.25s;
-  border-left: 3px solid transparent;
-  user-select: none;
-}
-.kanban-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.13);
-}
-.kanban-card.dragging {
-  opacity: 0.4;
-  transform: rotate(1.5deg);
-}
-
-.kanban-card[data-priority="immediate"] { border-left-color: var(--priority-immediate); }
-.kanban-card[data-priority="urgent"]    { border-left-color: var(--priority-urgent); }
-.kanban-card[data-priority="high"]      { border-left-color: var(--priority-high); }
-.kanban-card[data-priority="normal"]    { border-left-color: var(--priority-normal); }
-.kanban-card[data-priority="low"]       { border-left-color: var(--priority-low); }
-
-.card-id {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.card-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.card-assignee {
-  font-size: 11px;
-  color: var(--text-secondary);
-  background: var(--surface-alt);
-  padding: 1px 6px;
-  border-radius: 20px;
-}
-.card-due {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.card-due.overdue {
-  color: var(--priority-urgent);
-  font-weight: 600;
-}
-
-.btn-add-card {
-  width: 100%;
-  margin-top: 8px;
-  padding: 6px;
-  border: 1px dashed #ccc;
-  background: transparent;
-  border-radius: var(--radius);
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.15s;
-}
-.btn-add-card:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: rgba(9,105,218,0.05);
-}
-
-/* ===== SUMMARY ===== */
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.summary-card {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  text-align: center;
-  box-shadow: var(--shadow);
-  border-top: 4px solid var(--border);
-}
-.summary-open        { border-top-color: var(--status-open); }
-.summary-inprogress  { border-top-color: var(--status-in_progress); }
-.summary-on_hold     { border-top-color: var(--status-on_hold); }
-.summary-resolved    { border-top-color: var(--status-resolved); }
-.summary-closed      { border-top-color: var(--status-closed); }
-
-.summary-number {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--primary);
-  margin-bottom: 4px;
-}
-.summary-label {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.summary-sections {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.summary-section {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow);
-  transition: background 0.25s;
-}
-.summary-section h3 {
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.priority-bars { display: flex; flex-direction: column; gap: 8px; }
-.priority-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.priority-bar-label {
-  width: 50px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  text-align: right;
-}
-.priority-bar-track {
-  flex: 1;
-  height: 8px;
-  background: var(--surface-alt);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.priority-bar-fill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-.priority-bar-count {
-  width: 28px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.overdue-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-}
-.overdue-item:last-child { border-bottom: none; }
-.overdue-date {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--priority-urgent);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.overdue-empty {
-  color: var(--text-muted);
-  font-size: 13px;
-  padding: 8px 0;
-}
-
-/* ===== BUTTONS ===== */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px 16px;
-  border-radius: var(--radius);
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: inherit;
-  transition: all 0.15s;
-  text-decoration: none;
-}
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-dark); }
-
-.btn-secondary { background: #6b7280; color: #fff; }
-.btn-secondary:hover { background: #4b5563; }
-
-.btn-danger { background: #ef4444; color: #fff; }
-.btn-danger:hover { background: #dc2626; }
-
-.btn-ghost {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-}
-.btn-ghost:hover { background: var(--surface-alt); }
-
-.btn-sm { padding: 5px 10px; font-size: 12px; }
-
-/* ===== MODAL ===== */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  z-index: 200;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 48px 16px 32px;
-  overflow-y: auto;
-}
-.modal-overlay.hidden { display: none; }
-
-.modal {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  width: 100%;
-  max-width: 740px;
-  box-shadow: var(--shadow-lg);
-  transition: background 0.25s;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-  background: var(--primary);
-  color: #fff;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-.modal-header h2 { font-size: 15px; font-weight: 600; }
-
-.modal-close {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 20px;
-  cursor: pointer;
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  line-height: 1;
-  transition: background 0.15s;
-}
-.modal-close:hover { background: rgba(255,255,255,0.2); }
-
-.modal-body {
-  padding: 20px;
-  max-height: calc(100vh - 160px);
-  overflow-y: auto;
-}
-
-/* ===== FORM ===== */
-.form-row {
-  display: flex;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-.form-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-.form-full { flex: 0 0 100%; }
-
-.form-group label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.required { color: var(--primary); }
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.25s, color 0.25s;
-  background: var(--surface);
-  color: var(--text-primary);
-}
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(9,105,218,0.1);
-}
-.form-group textarea {
-  resize: vertical;
-  min-height: 90px;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  margin-top: 4px;
-}
-
-/* ===== ISSUE DETAIL ===== */
-.detail-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.detail-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.detail-id {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-.detail-actions { display: flex; gap: 8px; }
-
-.detail-title {
-  font-size: 19px;
-  font-weight: 600;
-  margin-bottom: 14px;
-  color: var(--text-primary);
-  line-height: 1.4;
-}
-
-.detail-properties {
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  margin-bottom: 16px;
-}
-.property-row {
-  display: flex;
-  gap: 24px;
-  padding: 7px 0;
-}
-.property-row + .property-row { border-top: 1px solid var(--border); }
-.property { flex: 1; }
-.property-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-  margin-bottom: 3px;
-}
-.property-value { font-size: 13px; }
-
-.detail-description-section,
-.detail-comments-section { margin-bottom: 16px; }
-
-.detail-description-section h4,
-.detail-comments-section h4 {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.detail-description {
-  padding: 12px;
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  font-size: 13px;
-  line-height: 1.7;
-  min-height: 40px;
-  white-space: pre-wrap;
-  color: var(--text-primary);
-}
-
-/* ===== COMMENTS ===== */
-.comment {
-  padding: 10px 12px;
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  margin-bottom: 8px;
-  border-left: 3px solid var(--border);
-}
-.comment-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-.comment-author { font-weight: 600; font-size: 13px; }
-.comment-date { font-size: 11px; color: var(--text-muted); }
-.comment-body {
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-
-.add-comment {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.add-comment textarea {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 13px;
-  font-family: inherit;
-  resize: vertical;
-  outline: none;
-}
-.add-comment textarea:focus { border-color: var(--primary); }
-.add-comment .btn { align-self: flex-end; }
-
-/* ===== TOAST ===== */
-#toast-container {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-.toast {
-  background: var(--toast-bg, #2d2d2d);
-  color: #fff;
-  padding: 10px 16px;
-  border-radius: var(--radius);
-  font-size: 13px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 300px;
-  animation: toast-in 0.25s ease;
-}
-.toast-success { border-left: 4px solid #27ae60; }
-.toast-error   { border-left: 4px solid #e74c3c; }
-.toast-info    { border-left: 4px solid #3498db; }
-
-[data-theme="dark"] { --toast-bg: #1e1e30; }
-
-@keyframes toast-in {
-  from { transform: translateX(110%); opacity: 0; }
-  to   { transform: translateX(0);    opacity: 1; }
-}
-@keyframes toast-out {
-  from { transform: translateX(0);    opacity: 1; }
-  to   { transform: translateX(110%); opacity: 0; }
-}
-
-/* ===== UTILITIES ===== */
-.hidden { display: none !important; }
-
-/* ===== ACTIVITY LOG ===== */
-.activity-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.activity-select {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-size: 12px;
-  outline: none;
-  cursor: pointer;
-}
-
-.activity-timeline { display: flex; flex-direction: column; gap: 0; }
-
-.activity-day-group { margin-bottom: 20px; }
-.activity-day-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  padding: 6px 0;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--border);
-}
-
-.activity-item {
-  display: flex;
-  gap: 12px;
-  padding: 10px 4px;
-  border-bottom: 1px solid var(--border);
-  align-items: flex-start;
-}
-.activity-item:last-child { border-bottom: none; }
-
-.activity-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.activity-icon-created        { background: #d1fae5; }
-.activity-icon-updated        { background: #dbeafe; }
-.activity-icon-status_changed { background: #fef3c7; }
-.activity-icon-commented      { background: #ede9fe; }
-.activity-icon-deleted        { background: #fee2e2; }
-
-[data-theme="dark"] .activity-icon-created        { background: #064e3b; }
-[data-theme="dark"] .activity-icon-updated        { background: #1e3a5f; }
-[data-theme="dark"] .activity-icon-status_changed { background: #78350f; }
-[data-theme="dark"] .activity-icon-commented      { background: #3b1f6e; }
-[data-theme="dark"] .activity-icon-deleted        { background: #7f1d1d; }
-
-.activity-body { flex: 1; min-width: 0; }
-.activity-text {
-  font-size: 13px;
-  color: var(--text-primary);
-  line-height: 1.5;
-}
-.activity-text a {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 500;
-}
-.activity-text a:hover { text-decoration: underline; }
-.activity-text em { color: var(--text-secondary); font-style: normal; }
-
-.activity-detail {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 3px;
-  padding: 3px 8px;
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  border-left: 2px solid var(--border);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 400px;
-}
-.activity-time {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  padding-top: 3px;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 960px) {
-  .kanban-board { grid-template-columns: repeat(2, 1fr); }
-  .summary-grid { grid-template-columns: repeat(2, 1fr); }
-  .summary-sections { grid-template-columns: 1fr; }
-}
-@media (max-width: 700px) {
-  .sidebar { width: 180px; min-width: 180px; }
-  .main-content { margin-left: 180px; }
-  .kanban-board { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 540px) {
-  .sidebar { display: none; }
-  .main-content { margin-left: 0; }
-  .kanban-board { grid-template-columns: 1fr; }
-  .form-row { flex-direction: column; }
-  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+@using Bitts.Client.Components.Atoms.Button
+@using Bitts.Client.Components.Atoms.CheckBox
+@using Bitts.Client.Components.Atoms.DownloadLink
+@using Bitts.Client.Components.Atoms.DropdownList
+@using Bitts.Client.Components.Atoms.Label
+@using Bitts.Client.Components.Atoms.TextBox
+@using Bitts.Client.Components.Molecules.AlertMessage
+@using Bitts.Client.Components.Molecules.CheckBoxGroup
+@using Bitts.Client.Components.Molecules.CheckBoxListField
+@using Bitts.Client.Components.Molecules.ChatBotIcon
+@using Bitts.Client.Components.Molecules.CheckBoxListGroup
+@using Bitts.Client.Components.Molecules.DateRangeField
+@using Bitts.Client.Components.Molecules.DateRangeGroup
+@using Bitts.Client.Components.Molecules.DateTimeInputGroup
+@using Bitts.Client.Components.Molecules.DropdownListField
+@using Bitts.Client.Components.Molecules.DropdownListGroup
+@using Bitts.Client.Components.Molecules.FieldLabel
+@using Bitts.Client.Components.Molecules.FormField
+@using Bitts.Client.Components.Molecules.FormSection
+@using Bitts.Client.Components.Molecules.HelpText
+@using Bitts.Client.Components.Molecules.IconTextBox
+@using Bitts.Client.Components.Molecules.InputField
+@using Bitts.Client.Components.Molecules.InputGroup
+@using Bitts.Client.Components.Molecules.PageHeader
+@using Bitts.Client.Components.Molecules.RadioButtonFiled
+@using Bitts.Client.Components.Molecules.RadioButtonGroup
+@using Bitts.Client.Components.Molecules.TextAreaField
+@using Bitts.Client.Components.Molecules.TextAreaGroup
+@using Bitts.Client.Components.Molecules.ValidateErrorListField
+@using Bitts.Client.Components.Organisms.CirculationFlowDataGrid
+@using Bitts.Client.Components.Organisms.EmployeeSelector
+@using Bitts.Client.Components.Organisms.EmployeeSelectorCard
+@using Bitts.Client.Components.Organisms.ApplicantSectionSelector
+@using Bitts.Client.Components.Organisms.PastApplicationSelectModal
+@using Bitts.Client.Services
+@using Bitts.Client.ViewModels.BusinessTrip
+@using Bitts.Client.ViewModels.BusinessTrip.TemporaryReturn
+@using Bitts.Shared.Application.Contracts.Const
+@using Bitts.Shared.Application.Contracts.Extensions
+@using Bitts.Shared.Application.Contracts.Services
+@using MudBlazor
+@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@inject IBittsLoadingService BittsLoadingService
+@inject ICustomDialogService DialogService
+@inject TemporaryReturnTripApplicationVM _vm
+@inject IJSRuntime JSRuntime
+
+<!-- ページ最上部にアンカーポイントを追加 -->
+<div id="top" style="position: relative; top: -100px; visibility: hidden;"></div>
+
+<div class="d-flex flex-column" style="background: linear-gradient(135deg, #e8edf5 0%, #f4f6fb 60%, #eef1f8 100%); min-height: 100vh;">
+    <div class="container-fluid flex-grow-1 py-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10 col-xl-9 col-xxl-8 mb-5">
+
+                <!-- ページヘッダーカード -->
+                <div class="rounded-4 shadow mb-4 overflow-hidden" style="background: linear-gradient(135deg, #1a3a6b 0%, #2563b0 60%, #3b82d0 100%);">
+                    <div class="px-4 py-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                 style="width:52px; height:52px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
+                                <i class="bi bi-airplane-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold text-white mb-1" style="letter-spacing:.02em;">一時帰国申請</h4>
+                                <span class="badge rounded-pill px-2 py-1" style="background:rgba(255,255,255,.2); color:#fff; font-size:.7rem; font-weight:500; letter-spacing:.03em;">
+                                    @(_vm.ApplicationNo.HasValue ? $"No. {_vm.ApplicationNo}" : "新規作成") ・ @(_vm.ApplicationStatus == (int)ApplicationStatusConst.Draft ? "下書き" : "承認依頼済")
+                                </span>
+                            </div>
+                        </div>
+                        @if (ApplicationMode == ApplicationModeConst.Create)
+                        {
+                            <button type="button" class="btn btn-sm fw-semibold px-3 py-2 rounded-3"
+                                    style="background: rgba(255,255,255,0.18); color:#fff; border:1.5px solid rgba(255,255,255,0.35); backdrop-filter:blur(4px);"
+                                    @onclick="OnCreateReferenceClick">
+                                <i class="bi bi-files me-1"></i>既存申請書から複製
+                            </button>
+                        }
+                    </div>
+                    <!-- ヘッダー下部の装飾ライン -->
+                    <div style="height:4px; background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);"></div>
+                </div>
+
+                <!-- メインコンテンツカード -->
+                <div class="rounded-4 shadow-sm bg-white" style="border: 1px solid #e2e8f0;">
+
+                    <div class="px-4 pt-4">
+                        <!-- メッセージ表示エリア -->
+                        <div id="message-summary" style="scroll-margin-top: 60px;">
+                            <BittsAlertMessage @bind-Message="_errorMessage"
+                                               MessageType="BittsAlertMessageType.Error" />
+                            <BittsAlertMessage @bind-Message="_successMessage"
+                                               MessageType="BittsAlertMessageType.Success" />
+                        </div>
+                    </div>
+
+                <!-- フォームセクション -->
+                <EditForm id="temporary-return-form"
+                          Model="_vm"
+                          OnValidSubmit="OnValidSubmit"
+                          OnInvalidSubmit="OnInvalidSubmit">
+                    <!-- 入力のポイントバナー -->
+                    <div class="mx-4 mt-3 mb-1 rounded-3 p-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3"
+                         style="background: linear-gradient(90deg, #eff6ff 0%, #eef2ff 100%); border: 1px solid #c7d2fe;">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold mb-1" style="color:#4f46e5; font-size:.875rem;">
+                                <i class="bi bi-lightbulb-fill me-2" style="color:#f59e0b;"></i>入力のポイント
+                            </div>
+                            <div style="color:#6b7280; font-size:.8rem; line-height:1.6;">
+                                <span class="me-3"><i class="bi bi-check-circle-fill me-1" style="color:#6366f1;"></i>複数行入力できる項目は適宜改行して見やすくしてください</span>
+                                <span><i class="bi bi-check-circle-fill me-1" style="color:#6366f1;"></i>枠内に収まるように入力してください</span>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <a href="http://hqwp01.nichia.local/bitts/input_sample_03/"
+                               target="_blank" rel="noopener noreferrer"
+                               class="btn btn-sm fw-semibold rounded-3"
+                               style="background:#4f46e5; color:#fff; font-size:.78rem; border:none;">
+                                <i class="bi bi-journal-text me-1"></i>記入例を見る
+                                <i class="bi bi-box-arrow-up-right ms-1 opacity-75"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 申請情報セクション -->
+                    <div class="mx-4 mt-3 mb-2 rounded-3 p-3" style="background:#f5f3ff; border:1px solid #c7d2fe;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-info-circle-fill" style="color:#6366f1;"></i>
+                            <span class="fw-semibold" style="color:#4f46e5; font-size:.875rem;">申請情報</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center">
+                                <span class="text-muted me-3" style="min-width:80px; font-size:.8rem;">申請番号</span>
+                                <span class="fw-bold text-primary" style="font-size:.875rem;">@_vm.ApplicationNoDisplayText()</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="text-muted me-3" style="min-width:80px; font-size:.8rem;">申請書分類</span>
+                                <span class="badge rounded-pill px-3 py-1 fw-semibold"
+                                      style="background: linear-gradient(90deg,#3b82f6,#6366f1); color:#fff; font-size:.78rem; letter-spacing:.03em;">
+                                    <i class="bi bi-airplane me-1"></i>一時帰国(里帰り)・慶弔帰国申請
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <DataAnnotationsValidator />
+                    <div id="validation-summary" class="mx-4 mt-2" style="scroll-margin-top: 60px;">
+                        <ValidationSummary class="text-danger mb-1" />
+                        <ValidateErrorListField Errors="@_validateInputErrorList"
+                                                Title="入力内容に不備があります"
+                                                FooterText="上記のエラーを修正してから再度送信してください。" />
+                    </div>
+
+                    <div class="px-4 pb-4">
+                    <!-- 出張者情報セクション -->
+                    <BittsFormSection Title="出張者情報" Icon="airplane" Compact="true">
+                        <div class="d-inline-flex flex-column gap-3 mb-2">
+                            <!-- 出張者 -->
+                            <div>
+                                <BittsFieldLabel LabelText="出張者" Icon="person-fill" IsRequired="true" />
+                                <BittsEmployeeSelectorCard EmployeeCode="@_vm.GoEmployeeCode"
+                                                           EmployeeCodeChanged="@ChangeGoEmployee"
+                                                           IsRequired="true" />
+                            </div>
+                        </div>
+                        <!-- 申請部署 -->
+                        <div>
+                            <div class="mb-2">
+                                <div class="row">
+                                    <div class="col-xxl-12 col-md-8 col-12">
+                                        <BittsApplicantSectionSelector Value="@_vm.ApplicantSectionName"
+                                                                       ValueChanged="@ChangeApplicantSectionName"
+                                                                       LabelText="申請部署"
+                                                                       Icon="building"
+                                                                       IsRequired="true"
+                                                                       ButtonText="部署を検索して選択" />
+                                        <BittsHelpText Text="出張目的に応じて、回覧したい部署を選択してください" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 本人連絡先 -->
+                        <div class="mb-2">
+                            <div class="row">
+                                <div class="col-xxl-4 col-md-6 col-12">
+                                    <BittsInputField LabelText="本人連絡先"
+                                                     Icon="telephone-fill"
+                                                     @bind-Value="_vm.PersonalContact"
+                                                     MaxLength="128"
+                                                     IsRequired="true" />
+                                </div>
+                            </div>
+                        </div>
+                    </BittsFormSection>
+
+                    <!-- 帰国者情報セクション -->
+                    <BittsFormSection Title="帰国者情報" Icon="people" Compact="true">
+                        <BittsHelpText Text="帰国する家族がいる場合は「＋」ボタンで追加してください（任意）" />
+
+                        @foreach (var returnee in _vm.Returnees)
+                        {
+                            var row = returnee;
+                            <div class="row g-2 mb-2 align-items-center">
+                                <div class="col-md-5 col-5">
+                                    <BittsInputGroup PrependText="続柄"
+                                                     PrependTextWidth="60"
+                                                     @bind-Value="row.PostedSubsidiaryAbbreviation"
+                                                     MaxLength="64"
+                                                     IsRequired="false" />
+                                </div>
+                                <div class="col-md-5 col-5">
+                                    <BittsInputGroup PrependText="氏名"
+                                                     PrependTextWidth="60"
+                                                     @bind-Value="row.Name"
+                                                     MaxLength="64"
+                                                     IsRequired="false" />
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-sm rounded-3"
+                                            style="background:#fff0f0; color:#ef4444;"
+                                            @onclick="() => _vm.RemoveReturnee(row)">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="mt-2">
+                            @if (_vm.Returnees.Count < TemporaryReturnTripApplicationVM.MaxReturnees)
+                            {
+                                <button type="button" class="btn btn-sm fw-semibold rounded-3 px-3"
+                                        style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;"
+                                        @onclick="OnAddReturneeClick">
+                                    <i class="bi bi-plus-circle-fill me-1"></i>帰国者を追加@(_vm.Returnees.Count >= TemporaryReturnTripApplicationVM.ReturneeWarningThreshold ? $" (残り{TemporaryReturnTripApplicationVM.MaxReturnees - _vm.Returnees.Count}人)" : "")
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill px-3 py-2" style="background:#f1f5f9; color:#64748b; font-size:.78rem;">
+                                    <i class="bi bi-info-circle me-1"></i>最大@(TemporaryReturnTripApplicationVM.MaxReturnees)人まで追加可能です。
+                                </span>
+                            }
+                        </div>
+                    </BittsFormSection>
+
+                    <!-- 帰国情報セクション -->
+                    <BittsFormSection Title="帰国情報" Icon="geo-alt" Compact="true">
+
+                        <!-- サブグループ 1: 目的・理由 -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-1 mb-2">
+                                <span class="badge rounded-circle d-flex align-items-center justify-content-center"
+                                      style="width:22px; height:22px; background:#6366f1; color:#fff; font-size:.7rem;">1</span>
+                                <span class="fw-semibold" style="color:#4f46e5; font-size:.8rem;">目的・理由</span>
+                            </div>
+                            <div class="ps-3" style="border-left: 2px solid #e0e7ff;">
+                                <!-- 帰国目的 -->
+                                <div class="mb-2">
+                                    <BittsFieldLabel LabelText="帰国目的" Icon="question-circle" IsRequired="true" />
+                                    <BittsRadioButtonGroup TValue="int?"
+                                                           Name="homecoming-purpose"
+                                                           SelectedValue="@_vm.HomecomingPurpose"
+                                                           SelectedValueChanged="@((v) => _vm.HomecomingPurpose = v)"
+                                                           Options="@_vm.HomecomingPurposeOptions"
+                                                           IsInline="true" />
+                                </div>
+
+                                @if (_vm.HomecomingPurpose == 1)
+                                {
+                                    <!-- 一時帰国回数（「一時帰国」選択時のみ表示） -->
+                                    <div class="mb-2" style="max-width: 200px;">
+                                        <BittsInputField LabelText="一時帰国回数"
+                                                         Icon="123"
+                                                         @bind-Value="_vm.TemporaryReturnCount"
+                                                         MaxLength="10" />
+                                    </div>
+                                }
+
+                                @if (_vm.HomecomingPurpose == 2)
+                                {
+                                    <!-- 帰国理由（「慶弔帰国」選択時のみ表示） -->
+                                    <div class="mb-2">
+                                        <BittsTextAreaField LabelText="帰国理由"
+                                                            Icon="chat-left-text"
+                                                            @bind-Value="_vm.ReturnReason"
+                                                            MaxLength="128"
+                                                            Rows="2"
+                                                            IsRequired="true"
+                                                            ShowCharacterCount="true" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- サブグループ 2: 帰国先・対象期間 -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-1 mb-2">
+                                <span class="badge rounded-circle d-flex align-items-center justify-content-center"
+                                      style="width:22px; height:22px; background:#6366f1; color:#fff; font-size:.7rem;">2</span>
+                                <span class="fw-semibold" style="color:#4f46e5; font-size:.8rem;">帰国先・対象期間</span>
+                            </div>
+                            <div class="ps-3" style="border-left: 2px solid #e0e7ff;">
+                                <div class="mb-2">
+                                    <BittsTextAreaField LabelText="帰国先(住所)"
+                                                        Icon="house"
+                                                        @bind-Value="_vm.ReturnAddress"
+                                                        MaxLength="128"
+                                                        Rows="2"
+                                                        IsRequired="true"
+                                                        ShowCharacterCount="true" />
+                                </div>
+
+                                <div class="mb-2">
+                                    <BittsFieldLabel LabelText="帰国対象年月" Icon="calendar3" IsRequired="true" />
+                                    <div class="input-group" style="max-width: 220px;">
+                                        <span class="input-group-text" style="background:#f5f3ff; border-color:#c7d2fe;"><i class="bi bi-calendar3" style="color:#6366f1;"></i></span>
+                                        <input type="text"
+                                               class="form-control"
+                                               maxlength="4"
+                                               placeholder="YYYY"
+                                               style="text-align:center;"
+                                               @bind="_vm.TargetYear" />
+                                        <span class="input-group-text">年</span>
+                                        <input type="text"
+                                               class="form-control"
+                                               maxlength="2"
+                                               placeholder="MM"
+                                               style="text-align:center;"
+                                               @bind="_vm.TargetMonth" />
+                                        <span class="input-group-text">月</span>
+                                    </div>
+                                    <BittsHelpText Text="帰国の対象となる年月を入力してください（例: 2025年7月）" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- サブグループ 3: スケジュール -->
+                        <div class="mb-2">
+                            <div class="d-flex align-items-center gap-1 mb-2">
+                                <span class="badge rounded-circle d-flex align-items-center justify-content-center"
+                                      style="width:22px; height:22px; background:#6366f1; color:#fff; font-size:.7rem;">3</span>
+                                <span class="fw-semibold" style="color:#4f46e5; font-size:.8rem;">スケジュール</span>
+                            </div>
+                            <div class="ps-3" style="border-left: 2px solid #e0e7ff;">
+                                <!-- 往路 -->
+                                <div class="mb-2">
+                                    <BittsFieldLabel LabelText="往路（出発）" Icon="arrow-right-circle" IsRequired="true" />
+                                    <div class="row g-2 mb-2 align-items-end">
+                                        <div class="col-md-6">
+                                            <BittsDateTimeInputGroup @bind-DateValue="_vm.GoDate"
+                                                                     @bind-HourValue="_vm.GoTime"
+                                                                     @bind-MinuteValue="_vm.GoMinutes"
+                                                                     IsRequired="true"
+                                                                     ShowTime="true" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <BittsDropDownListGroup TValue="int?"
+                                                                    PrependText="交通機関"
+                                                                    PrependTextWidth="80"
+                                                                    @bind-Value="_vm.GoTransportCode"
+                                                                    Options="@_vm.TransportationOptions"
+                                                                    PlaceholderText="選択してください"
+                                                                    PlaceholderValue="null"
+                                                                    IsRequired="true" />
+                                        </div>
+                                        <div class="col-auto mb-1">
+                                            <a href="http://hqwiki01.nichia.local/bitts/index.php?MANUAL" target="_blank" rel="noopener noreferrer"
+                                               class="btn btn-sm rounded-3 fw-semibold"
+                                                               style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe; font-size:.78rem;"
+                                                               title="交通機関の選び方について">
+                                                                <i class="bi bi-question-circle-fill me-1"></i>交通機関の選び方
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 復路 -->
+                                <div class="mb-2">
+                                    <BittsFieldLabel LabelText="復路（帰着）" Icon="arrow-left-circle" IsRequired="true" />
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <BittsDateTimeInputGroup @bind-DateValue="_vm.BackDate"
+                                                                     @bind-HourValue="_vm.BackTime"
+                                                                     @bind-MinuteValue="_vm.BackMinutes"
+                                                                     IsRequired="true"
+                                                                     ShowTime="true" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <BittsDropDownListGroup TValue="int?"
+                                                                    PrependText="交通機関"
+                                                                    PrependTextWidth="80"
+                                                                    @bind-Value="_vm.BackTransportCode"
+                                                                    Options="@_vm.TransportationOptions"
+                                                                    PlaceholderText="選択してください"
+                                                                    PlaceholderValue="null"
+                                                                    IsRequired="true" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 赴任日 -->
+                                <div class="mb-2 mt-3">
+                                    <BittsFieldLabel LabelText="赴任日" Icon="calendar-check" IsRequired="true" />
+                                    <div class="col-md-4">
+                                        <BittsDateTimeInputGroup @bind-DateValue="_vm.AssignmentDate"
+                                                                 IsRequired="true"
+                                                                 ShowTime="false" />
+                                    </div>
+                                </div>
+
+                                <!-- 前回一時帰国 -->
+                                <div class="mb-2 mt-3">
+                                    <BittsFieldLabel LabelText="前回一時帰国" Icon="calendar-range" IsRequired="true" />
+                                    <div class="col-md-8">
+                                        <BittsDateRangeGroup PrependText=""
+                                                             PrependTextWidth="0"
+                                                             @bind-StartDate="_vm.PreviousReturnStartDate"
+                                                             @bind-EndDate="_vm.PreviousReturnEndDate"
+                                                             IsRequired="true" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </BittsFormSection>
+
+                    @* 車両利用セクション:  NEW*@
+                    <BittsFormSection Title="車両利用" Icon="car-front" Compact="true">
+                            <div class="mb-3">
+                                <BittsFieldLabel LabelText="車両の使用" Icon="question-circle" />
+                                <BittsRadioButtonGroup TValue="int?"
+                                                       Name="vehicle-use"
+                                                       GroupLabel=""
+                                                       Options="@_vm.VehicleUseOptions"
+                                                       SelectedValue="@_vm.VehicleUse"
+                                                       SelectedValueChanged="@((v) => _vm.VehicleUse = v)"
+                                                       IsInline="true" />
+                            </div>
+
+                            @if (_vm.VehicleUse == 1)
+                            {
+                                <div class="mb-0">
+                                    <BittsFieldLabel LabelText="使用する車両の種類を選択してください（複数選択可）" Icon="check2-square" />
+                                    <div class="d-flex flex-wrap gap-3 mt-1">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="useCompanyCar" @bind="_vm.UseCompanyCar" />
+                                            <label class="form-check-label" for="useCompanyCar">社有車</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="useRentalCar" @bind="_vm.UseRentalCar" />
+                                            <label class="form-check-label" for="useRentalCar">レンタカー</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="usePrivateCar" @bind="_vm.UsePrivateCar" />
+                                            <label class="form-check-label" for="usePrivateCar">私有車</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="usePickup" @bind="_vm.UsePickup" />
+                                            <label class="form-check-label" for="usePickup">送迎（便乗）</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="useBicycle" @bind="_vm.UseBicycle" />
+                                            <label class="form-check-label" for="useBicycle">自転車</label>
+                                        </div>
+                                    </div>
+                                    @if (_vm.UsePrivateCar || _vm.UseBicycle || _vm.UsePickup)
+                                    {
+                                        <div class="mt-3 p-3 rounded-3" style="background:#fffbeb; border:1px solid #fcd34d;">
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input" type="checkbox" id="acknowledgePrivateUse"
+                                                       @bind="_vm.AcknowledgePrivateUse" />
+                                                <label class="form-check-label fw-semibold" for="acknowledgePrivateUse"
+                                                       style="color:#92400e;">
+                                                    自己都合で私有車・自転車等を使用することを申請し、承認を依頼します
+                                                </label>
+                                                <div style="color:#78350f; font-size:.78rem;" class="mt-1 ms-4">
+                                                    <i class="bi bi-info-circle me-1"></i>チェックすることで上記内容に同意したものとみなされます。
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                    </BittsFormSection>
+
+                    <!-- 予定セクション -->
+                    <BittsFormSection Title="予定" Icon="calendar-check" Compact="true">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <BittsFieldLabel LabelText="日付（曜日）" Icon="calendar-range" IsRequired="true" />
+                                    <BittsTextAreaGroup PrependText="" PrependTextWidth="0"
+                                                        @bind-Value="_vm.DateWithDayOfWeek"
+                                                        MaxLength="128" Rows="7" />
+                                </div>
+                                <div class="col-md-6">
+                                    <BittsFieldLabel LabelText="主なスケジュール・面談者等（時刻は任意）" Icon="list-check" IsRequired="true" />
+                                    <BittsTextAreaGroup PrependText="" PrependTextWidth="0"
+                                                        @bind-Value="_vm.ScheduleAndInterviewer"
+                                                        MaxLength="1024" Rows="7" ShowCharacterCount="true" />
+                                </div>
+                                <div class="col-md-3">
+                                    <BittsFieldLabel LabelText="宿泊先(TEL)" Icon="telephone" IsRequired="true" />
+                                    <BittsTextAreaGroup PrependText="" PrependTextWidth="0"
+                                                        @bind-Value="_vm.LodgingTel"
+                                                        MaxLength="128" Rows="7" />
+                                </div>
+                            </div>
+                    </BittsFormSection>
+
+                    <!-- 備考セクション -->
+                    <BittsFormSection Title="備考" Icon="chat-left-text" Compact="true">
+                            <div class="mb-0">
+                                <BittsTextAreaGroup PrependText=""
+                                                    PrependTextWidth="0"
+                                                    @bind-Value="_vm.Comment"
+                                                    MaxLength="256"
+                                                    Rows="3"
+                                                    ShowCharacterCount="true" />
+                            </div>
+                    </BittsFormSection>
+
+                    <BittsFormSection Title="回覧フロー" Icon="diagram-3" Compact="true">
+                            @if (_vm.CanRefreshCirculationFlow)
+                            {
+                                <div class="d-flex justify-content-end mb-2">
+                                    <button type="button" class="btn btn-sm fw-semibold rounded-3 px-3"
+                                            style="background:#f8faff; color:#4f46e5; border:1px solid #c7d2fe;"
+                                            @onclick="OnRefreshFlowClick">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>回覧フローを最新にする
+                                    </button>
+                                </div>
+                            }
+                            <BittsEditCirculationDataGrid CirculationStepList="@_vm.CirculationStepList"
+                                                          @bind-SearchString="_searchString"
+                                                          SortBy="@_sortBy"
+                                                          QuickFilter="@_quickFilter"
+                                                          GetCirculator="@((p) => _vm.GetCirculator(p))"
+                                                          ShowFilter="false"
+                                                          ShowSort="false"
+                                                          OnRowClick="@RowClicked"
+                                                          OnRowRightClick="@RowRightClicked"
+                                                          OnSelectedItemsChanged="@SelectedItemsChanged"
+                                                          OnStartedEditingItem="@StartedEditingItem"
+                                                          OnCanceledEditingItem="@CanceledEditingItem"
+                                                          OnCommittedItemChanges="@CommittedItemChanges"
+                                                          OnActiveChangedCallback="@OnActiveChangedInternal" />
+                    </BittsFormSection>
+
+                    @if (CanSaveAsDraft())
+                    {
+                        <!-- 保存ボタンエリア -->
+                        <div class="mx-4 mt-4 mb-3 p-4 rounded-3"
+                             style="background: linear-gradient(135deg, #f0f7ff 0%, #f5f0ff 100%); border: 1px solid #e0e7ff;">
+
+                            <!-- ステップガイド -->
+                            <div class="text-center mb-3" style="font-size:.82rem;">
+                                <span class="badge rounded-pill px-2 py-1 me-1" style="background:#6366f1; color:#fff;">Step 1</span>
+                                <span style="color:#6366f1; font-weight:600;">入力</span>
+                                <i class="bi bi-chevron-right mx-1" style="color:#cbd5e1;"></i>
+                                <span class="badge rounded-pill px-2 py-1 me-1" style="background:#e2e8f0; color:#64748b;">Step 2</span>
+                                <span style="color:#94a3b8;">確認</span>
+                                <i class="bi bi-chevron-right mx-1" style="color:#cbd5e1;"></i>
+                                <span class="badge rounded-pill px-2 py-1 me-1" style="background:#e2e8f0; color:#64748b;">Step 3</span>
+                                <span style="color:#94a3b8;">提出</span>
+                            </div>
+
+                            <!-- ボタン -->
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                <BittsButton ButtonText="下書きを保存"
+                                             Kind="BittsButton.ButtonKind.Save"
+                                             Variant="BittsButton.ButtonVariant.Outlined"
+                                             IsSubmit="true" />
+                            </div>
+
+                            <p class="text-center mt-3 mb-0" style="color:#64748b; font-size:.78rem;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                下書きはいつでも編集できます。承認に回すには保存後、確認画面から「提出」を選んでください。
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- 編集不可案内 -->
+                        <div class="mx-4 mb-4 rounded-3 p-3"
+                             style="background:#fffbeb; border:1px solid #fcd34d;">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="bi bi-lock-fill flex-shrink-0" style="color:#f59e0b; font-size:1.3rem; margin-top:2px;"></i>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold mb-1" style="color:#92400e;">編集できません</div>
+                                    <div style="color:#78350f; font-size:.85rem;" class="mb-2">
+                                        この申請は承認依頼済みのため編集できません。内容の確認は詳細画面から行えます。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    </div><!-- /px-4 pb-4 -->
+                    </EditForm>
+                    </div><!-- /メインコンテンツカード -->
+                #if DEBUG
+                <div class="position-fixed bottom-0 start-0 m-3" style="z-index:1050; opacity:.85;">
+                    <button type="button" class="btn btn-sm btn-dark rounded-pill shadow px-3"
+                            @onclick="OnFillTestDataClick">
+                        🧪 テストデータ
+                    </button>
+                </div>
+                #endif
+            </div>
+        </div>
+    </div>
+</div>
+
+@* 過去申請照会用モーダル *@
+@if (_showPastApplicationModal)
+{
+    <PastApplicationSelectModal DocumentType="@DocumentType"
+                                OnApplicationSelected="@OnPastApplicationSelected"
+                                OnCancel="@OnPastApplicationModalCancel" />
+}
+
+@* 右下固定のチャットボットアイコン *@
+<BittsChatBotIcon />
+
+@code {
+
+    /// <summary>
+    /// 文書タイプ
+    /// </summary>
+    [Parameter]
+    public DocumentTypeCodeConst DocumentType { get; set; }
+
+    /// <summary>
+    /// 申請番号
+    /// </summary>
+    [Parameter]
+    public long? ApplicationNo { get; set; }
+
+    /// <summary>
+    /// 本画面の動作モード
+    /// </summary>
+    [Parameter]
+    public ApplicationModeConst ApplicationMode { get; set; }
+
+    [CascadingParameter]
+    private ToastService ToastService { get; init; } = null!;
+
+    /// <summary>
+    /// 特殊なエラーがある場合のメッセージ一覧
+    /// </summary>
+    private List<string> _validateInputErrorList = new();
+
+    /// <summary>
+    /// エラーメッセージ
+    /// </summary>
+    private string _errorMessage = string.Empty;
+    /// <summary>
+    /// 成功時のメッセージ
+    /// </summary>
+    private string _successMessage = string.Empty;
+
+    // 過去申請選択モーダルの表示フラグ
+    private bool _showPastApplicationModal = false;
+
+    //画面のライフサイクル
+    /// <summary>
+    /// コンポーネントの初期化時に呼び出されます
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        // プリレンダリングでもWebAssemblyでもローディング表示
+        if (!OperatingSystem.IsBrowser())
+        {
+            BittsLoadingService.Show("ロード中");
+        }
+
+    }
+
+    /// <summary>
+    /// パラメータが設定された後に呼び出されます
+    /// </summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (!OperatingSystem.IsBrowser())
+        {
+            return;
+        }
+
+        BittsLoadingService.Show("データ取得中");
+
+        // ViewModelの初期化
+        await _vm.InitializeAsync(DocumentType, ApplicationNo, ApplicationMode);
+
+    }
+
+    /// <summary>
+    /// レンダリング後に呼び出されます
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            StateHasChanged();
+            await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' })");
+            await Task.Yield();
+            await Task.Delay(1000);
+            BittsLoadingService.Hide();
+        }
+    }
+
+    /// <summary>
+    /// コンポーネント破棄時の処理
+    /// </summary>
+    public void Dispose()
+    {
+    }
+
+
+    /// <summary>
+    /// フォームチェックがOKだった場合の処理（スタブ）
+    /// </summary>
+    private async Task OnValidSubmit()
+    {
+        try
+        {
+            var confirmed = await DialogService.ShowConfirmationAsync(
+                title: "保存確認",
+                message: "この申請書を保存してもよろしいですか？",
+                buttons: DialogButtons.YesNo
+            );
+
+            if (confirmed == Services.DialogResult.No)
+            {
+                return;
+            }
+
+            BittsLoadingService.Show("保存中");
+
+            _successMessage = string.Empty;
+            _errorMessage = string.Empty;
+
+            _validateInputErrorList.Clear();
+            _validateInputErrorList = _vm.ValidateInputFields();
+            if (_validateInputErrorList.Any())
+            {
+                await ScrollToValidationSummary();
+                return;
+            }
+
+            var applicationNo = await _vm.SaveAsync();
+
+            BittsLoadingService.Hide();
+
+            await ToastService.NotifyAsync("通知", $@"登録完了しました。確認画面へ遷移します");
+            await Task.Delay(1000); // トーストが表示されるまで少し待機
+
+            // 詳細画面へ遷移（トップを指定して、画面の先頭を表示させる）
+            NavigationManager.NavigateTo(
+                $"/business-trip/{((DocumentTypeCodeConst)_vm.DocumentTypeCode).GetUrlSegment()}/application/{_vm.DocumentTypeCode}/{applicationNo}/detail#top");
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+            await ScrollToMessageSummary();
+            BittsLoadingService.Hide();
+        }
+        catch (HttpRequestException ex)
+        {
+            _errorMessage = $"通信エラーが発生しました: {ex.Message}";
+            await ScrollToMessageSummary();
+            BittsLoadingService.Hide();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"保存中に予期しないエラーが発生しました: {ex.Message}";
+            await ScrollToMessageSummary();
+            BittsLoadingService.Hide();
+        }
+    }
+
+    /// <summary>
+    /// フォームチェックがNGだった場合の処理
+    /// </summary>
+    private async Task OnInvalidSubmit()
+    {
+        await ScrollToValidationSummary();
+    }
+
+    /// <summary>
+    /// 参照作成ボタンがクリックされた
+    /// </summary>
+    private void OnCreateReferenceClick()
+    {
+        _showPastApplicationModal = true;
+    }
+
+    /// <summary>
+    /// 過去申請が選択された
+    /// </summary>
+    private void OnPastApplicationSelected(long applicationNo)
+    {
+        var urlSegment = DocumentType.GetUrlSegment();
+        NavigationManager.NavigateTo(
+            $"/business-trip/{urlSegment}/application/{(int)DocumentType}/{applicationNo}/refcreate");
+    }
+
+    /// <summary>
+    /// 過去申請選択モーダルがキャンセルされた
+    /// </summary>
+    private void OnPastApplicationModalCancel()
+    {
+        _showPastApplicationModal = false;
+    }
+
+    /// <summary>
+    /// 有効/無効チェックボックスが変更された
+    /// </summary>
+    private void OnActiveChanged(CirculationStepVM item, ChangeEventArgs e)
+    {
+        bool isChecked = (bool)(e.Value ?? false);
+        item.NotAvailableFlag = isChecked;
+        _events.Insert(0, $"Event = ActiveChanged, Item = {item.CirculatorEmployeeCode}, Active = {isChecked}");
+    }
+
+    /// <summary>
+    /// 帰国者行追加ボタンがクリックされた
+    /// </summary>
+    private void OnAddReturneeClick()
+    {
+        _vm.AddReturnee();
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// 回覧フローを最新にするボタンがクリックされた
+    /// </summary>
+    private async Task OnRefreshFlowClick()
+    {
+        _errorMessage = string.Empty;
+        _successMessage = string.Empty;
+
+        BittsLoadingService.Show("回覧フローを更新中");
+
+        try
+        {
+            await _vm.RefreshCirculationFlowAsync();
+            _successMessage = "回覧フローを最新の状態に更新しました。";
+            StateHasChanged();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+            await ScrollToMessageSummary();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"回覧フローの更新中にエラーが発生しました。\n詳細: {ex.Message}";
+            await ScrollToMessageSummary();
+        }
+        finally
+        {
+            BittsLoadingService.Hide();
+        }
+    }
+
+    /// <summary>
+    /// 出張者が変更された
+    /// </summary>
+    private async Task ChangeGoEmployee(string goEmployeeCd)
+    {
+        try
+        {
+            _errorMessage = string.Empty;
+            if (!string.IsNullOrEmpty(goEmployeeCd))
+                await _vm.ChangeGoemployeeAsync(goEmployeeCd);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"出張者の変更中にエラーが発生しました。\n詳細: {ex.Message}";
+            await ScrollToMessageSummary();
+        }
+    }
+
+    /// <summary>
+    /// 申請部署が変更された
+    /// </summary>
+    private async Task ChangeApplicantSectionName(string applicantSectionName)
+    {
+        await _vm.ChangeApplicantSectionNameAsync(applicantSectionName);
+    }
+
+    /// <summary>
+    /// 有効/無効チェックボックスが変更された（内部処理用）
+    /// </summary>
+    private void OnActiveChangedInternal((CirculationStepVM Item, bool IsChecked) args)
+    {
+    }
+
+    /// <summary>
+    /// ValidationSummaryまでスクロール
+    /// </summary>
+    private async Task ScrollToValidationSummary()
+    {
+        try
+        {
+            await Task.Delay(1000);
+            var currentUri = NavigationManager.Uri.Split('#')[0];
+            var targetUri = $"{currentUri}#validation-summary";
+            NavigationManager.NavigateTo(targetUri, forceLoad: false);
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    /// <summary>
+    /// MessageSummaryまでスクロール
+    /// </summary>
+    private async Task ScrollToMessageSummary()
+    {
+        try
+        {
+            await Task.Delay(1000);
+            var currentUri = NavigationManager.Uri.Split('#')[0];
+            var targetUri = $"{currentUri}#message-summary";
+            NavigationManager.NavigateTo(targetUri, forceLoad: false);
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+
+    //クイックフィルター用の検索文字列
+    private string _searchString = string.Empty;
+    //DataGridのイベントログ
+    private List<string> _events = new();
+
+    /// <summary>
+    /// 特殊ソートのデリゲード
+    /// </summary>
+    private Func<CirculationStepVM, object> _sortBy => x =>
+    {
+        return x.CirculatorEmployeeName?.Length ?? 0;
+    };
+
+    /// <summary>
+    /// クイックフィルター用のデリゲード
+    /// </summary>
+    private Func<CirculationStepVM, bool> _quickFilter => x =>
+        {
+            if (string.IsNullOrWhiteSpace(_searchString))
+                return true;
+
+            if (x.CirculatorEmployeeCode.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (x.CirculatorEmployeeName != null && x.CirculatorEmployeeName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return false;
+        };
+
+
+    // DataGridのイベント
+
+    void RowClicked(DataGridRowClickEventArgs<CirculationStepVM> args)
+    {
+        _events.Insert(0, $"Event = RowClick, Index = {args.RowIndex}, Data = {System.Text.Json.JsonSerializer.Serialize(args.Item)}");
+    }
+
+    void RowRightClicked(DataGridRowClickEventArgs<CirculationStepVM> args)
+    {
+        _events.Insert(0, $"Event = RowRightClick, Index = {args.RowIndex}, Data = {System.Text.Json.JsonSerializer.Serialize(args.Item)}");
+    }
+
+    void SelectedItemsChanged(HashSet<CirculationStepVM> items)
+    {
+        _events.Insert(0, $"Event = SelectedItemsChanged, Data = {System.Text.Json.JsonSerializer.Serialize(items)}");
+    }
+
+    void StartedEditingItem(CirculationStepVM item)
+    {
+        _events.Insert(0, $"Event = StartedEditingItem, Data = {System.Text.Json.JsonSerializer.Serialize(item)}");
+    }
+
+    void CanceledEditingItem(CirculationStepVM item)
+    {
+        _events.Insert(0, $"Event = CanceledEditingItem, Data = {System.Text.Json.JsonSerializer.Serialize(item)}");
+    }
+
+    void CommittedItemChanges(CirculationStepVM item)
+    {
+        _events.Insert(0, $"Event = CommittedItemChanges, Data = {System.Text.Json.JsonSerializer.Serialize(item)}");
+    }
+
+
+#if DEBUG
+    /// <summary>
+    /// テストデータ投入ボタンがクリックされた（開発モード専用）
+    /// </summary>
+    private async Task OnFillTestDataClick()
+    {
+        _vm.SetTestData();
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+#endif
+
+    /// <summary>
+    /// 下書き保存ボタンを表示するかどうかを判定します。
+    /// </summary>
+    private bool CanSaveAsDraft()
+    {
+        // 新規作成の場合は常に保存可能
+        if (!ApplicationNo.HasValue)
+            return true;
+
+        var currentUserCode = _vm.LoginUser?.EmployeeCode?.Trim();
+
+        // ① 経理権限ユーザー：取消・削除されていなければ編集可
+        if (_vm.LoginUser?.HasAccountingPrivilege == true
+            && _vm.CanceledFlag == 0
+            && _vm.VoidFlag == 0)
+        {
+            return true;
+        }
+
+        // ② 通常ユーザー：作成中状態かつ作成者・出張者・申請者のいずれか
+        if (_vm.ApplicationStatus != (int)ApplicationStatusConst.Draft)
+            return false;
+
+        if (currentUserCode == null)
+            return true;
+
+        var isCreator = _vm.CreatorEmployeeCode?.Trim() == currentUserCode;
+        var isGoEmployee = _vm.GoEmployeeCode?.Trim() == currentUserCode;
+
+        return isCreator || isGoEmployee;
+    }
 }
