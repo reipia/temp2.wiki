@@ -425,7 +425,7 @@ function renderKanbanView() {
     container.innerHTML = filtered.map(issue => {
       const overdue = isOverdue(issue.dueDate, issue.status);
       return `
-        <div class="kanban-card" data-id="${issue.id}" data-priority="${escapeHtml(issue.priority)}" draggable="true">
+        <div class="kanban-card" data-id="${issue.id}" data-priority="${escapeHtml(issue.priority)}" data-status="${escapeHtml(issue.status)}" draggable="true">
           <div class="card-id">
             #${issue.id} ${trackerBadge(issue.tracker)}
           </div>
@@ -907,6 +907,9 @@ function initEvents() {
   document.getElementById('btn-filter-apply').addEventListener('click', applyFilters);
   document.getElementById('btn-filter-reset').addEventListener('click', resetFilters);
 
+  // Sidebar toggle
+  document.getElementById('btn-sidebar-toggle').addEventListener('click', toggleSidebar);
+
   // Theme toggle
   document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
 
@@ -1025,6 +1028,102 @@ function renderActivityView() {
 }
 
 // =============================================
+// CONTEXT MENU
+// =============================================
+let contextMenuIssueId = null;
+
+function initContextMenu() {
+  const menu = document.getElementById('context-menu');
+
+  // 右クリックで表示（リスト行・カンバンカード共通）
+  document.addEventListener('contextmenu', e => {
+    const target = e.target.closest('[data-id].issue-row, [data-id].kanban-card');
+    if (!target) { hideContextMenu(); return; }
+
+    e.preventDefault();
+    contextMenuIssueId = parseInt(target.dataset.id);
+
+    // 現在のステータスの項目を無効化
+    const issue = state.issues.find(i => i.id === contextMenuIssueId);
+    menu.querySelectorAll('.context-status').forEach(el => {
+      const isCurrent = issue && el.dataset.status === issue.status;
+      el.style.opacity      = isCurrent ? '0.4' : '';
+      el.style.pointerEvents = isCurrent ? 'none' : '';
+    });
+
+    // 画面端にはみ出さないよう位置調整
+    menu.classList.remove('hidden');
+    const mw = menu.offsetWidth;
+    const mh = menu.offsetHeight;
+    const x  = (e.clientX + mw > window.innerWidth)  ? e.clientX - mw : e.clientX;
+    const y  = (e.clientY + mh > window.innerHeight) ? e.clientY - mh : e.clientY;
+    menu.style.left = `${x}px`;
+    menu.style.top  = `${y}px`;
+  });
+
+  // メニュー項目クリック
+  menu.addEventListener('click', e => {
+    const item = e.target.closest('.context-item');
+    if (!item || !contextMenuIssueId) return;
+
+    const action = item.dataset.action;
+    const id     = contextMenuIssueId;
+    hideContextMenu();
+
+    if (action === 'detail') {
+      showIssueDetail(id);
+    } else if (action === 'edit') {
+      showEditIssueForm(id);
+    } else if (action === 'status') {
+      const newStatus = item.dataset.status;
+      const issue     = state.issues.find(i => i.id === id);
+      if (issue && issue.status !== newStatus) {
+        const prev      = issue.status;
+        issue.status    = newStatus;
+        issue.updatedAt = new Date().toISOString();
+        recordActivity('status_changed', issue.id, issue.title,
+          `${STATUS_LABELS[prev]} → ${STATUS_LABELS[newStatus]}`);
+        saveState();
+        refreshCurrentView();
+        showToast(`ステータスを「${STATUS_LABELS[newStatus]}」に変更しました`, 'success');
+      }
+    } else if (action === 'delete') {
+      deleteIssue(id);
+    }
+  });
+
+  // 閉じる
+  document.addEventListener('click',   hideContextMenu);
+  document.addEventListener('keydown',  e => { if (e.key === 'Escape') hideContextMenu(); });
+  document.addEventListener('scroll',   hideContextMenu, true);
+}
+
+function hideContextMenu() {
+  document.getElementById('context-menu').classList.add('hidden');
+  contextMenuIssueId = null;
+}
+
+// =============================================
+// SIDEBAR TOGGLE
+// =============================================
+const SIDEBAR_KEY = 'redmine-clone-sidebar';
+
+function loadSidebar() {
+  if (localStorage.getItem(SIDEBAR_KEY) === 'collapsed') {
+    document.querySelector('.sidebar').classList.add('collapsed');
+    document.querySelector('.main-content').classList.add('sidebar-collapsed');
+  }
+}
+
+function toggleSidebar() {
+  const sidebar     = document.querySelector('.sidebar');
+  const main        = document.querySelector('.main-content');
+  const isCollapsed = sidebar.classList.toggle('collapsed');
+  main.classList.toggle('sidebar-collapsed', isCollapsed);
+  localStorage.setItem(SIDEBAR_KEY, isCollapsed ? 'collapsed' : 'open');
+}
+
+// =============================================
 // THEME
 // =============================================
 const THEME_KEY = 'redmine-clone-theme';
@@ -1059,8 +1158,10 @@ function toggleTheme() {
 // =============================================
 function init() {
   loadTheme();
+  loadSidebar();
   loadState();
   initEvents();
+  initContextMenu();
   initDropZones();
   updateFilterDropdown();
   switchView('list');
