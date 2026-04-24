@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redmine Clone - プロジェクト管理</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#24292f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Redmine Clone">
+  <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,6 +17,7 @@
   <!-- ===== HEADER ===== -->
   <header id="header">
     <div class="header-inner">
+      <button id="btn-sidebar-toggle" class="btn-theme" title="サイドバーを開閉" aria-label="サイドバーを開閉" style="font-size:18px;padding:4px 9px;flex-shrink:0">☰</button>
       <div class="header-logo">
         <span class="logo-icon">◆</span>
         <span>Redmine Clone</span>
@@ -378,7 +385,7 @@
             <div id="comments-list"></div>
             <div class="add-comment">
               <textarea id="new-comment" rows="3" placeholder="コメントを追加..."></textarea>
-              <button class="btn btn-primary btn-sm" id="btn-add-comment">コメントを追加</button>
+              <button class="btn btn-ghost btn-sm" id="btn-add-comment">コメントを追加</button>
             </div>
           </div>
         </div>
@@ -389,6 +396,21 @@
 
   <!-- TOAST NOTIFICATIONS -->
   <div id="toast-container" aria-live="polite"></div>
+
+  <!-- CONTEXT MENU -->
+  <div id="context-menu" class="context-menu hidden" role="menu">
+    <div class="context-item" data-action="detail">📄 詳細を開く</div>
+    <div class="context-item" data-action="edit">✏️ 編集</div>
+    <div class="context-sep"></div>
+    <div class="context-label">ステータスを変更</div>
+    <div class="context-item context-status" data-action="status" data-status="open"><span class="badge badge-open">未対応</span></div>
+    <div class="context-item context-status" data-action="status" data-status="in_progress"><span class="badge badge-in_progress">進行中</span></div>
+    <div class="context-item context-status" data-action="status" data-status="on_hold"><span class="badge badge-on_hold">保留</span></div>
+    <div class="context-item context-status" data-action="status" data-status="resolved"><span class="badge badge-resolved">解決済</span></div>
+    <div class="context-item context-status" data-action="status" data-status="closed"><span class="badge badge-closed">完了</span></div>
+    <div class="context-sep"></div>
+    <div class="context-item context-danger" data-action="delete">🗑 削除</div>
+  </div>
 
   <script src="app.js"></script>
 </body>
